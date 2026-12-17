@@ -66,7 +66,8 @@ function retireCheck(o: SimIn, s: Sim, age: number, retireAt: number): Retire | 
   const fits = (x: SimIn) => { const t = simulate(x); return !t.neg && t.months <= R; };
   const solve = (f: (v: number) => SimIn) => { let lo = 0, hi = o.P * 1.5; for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (fits(f(mid))) hi = mid; else lo = mid; } return hi; };
   const addM = solve((v) => ({ ...o, extraM: (o.extraM ?? 0) + v }));
-  const once = solve((v) => ({ ...o, P: Math.max(0, o.P - v) })); // paid today, before the next EMI
+  // paid today, before the next EMI; the EMI stays what the bank set (it is not recomputed on the smaller balance)
+  const once = solve((v) => ({ ...o, P: Math.max(0, o.P - v), ...(o.newRate != null ? { mode: "set" as const, setEmi: s.emiAfter } : {}) }));
   return { age: endAge, late: true, left, addM, once, done: false };
 }
 const ageTxt = (a: number) => `${Math.floor(a)}`;

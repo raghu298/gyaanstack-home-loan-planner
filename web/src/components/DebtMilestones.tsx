@@ -81,11 +81,11 @@ export function DebtMilestones({ results }: Props) {
 
                 {/* Milestone 4: Final payoff */}
                 <div className="milestone-badge" style={{ background: "#0B7A6B", padding: "8px 10px", borderRadius: "2px", textAlign: "center", color: "#ffffff" }}>
-                  <div style={{ fontSize: "0.58rem", textTransform: "uppercase", color: "#ffffff", opacity: 0.8, fontWeight: "700" }}>Debt Free Date</div>
+                  <div style={{ fontSize: "0.58rem", textTransform: "uppercase", color: "#ffffff", fontWeight: "700" }}>Debt Free Date</div>
                   <div style={{ fontSize: "0.86rem", fontWeight: "700", marginTop: "4px", color: "#ffffff" }}>
                     {monthLabel(loan.startYYYYMM, plan.monthsToPayoff)}
                   </div>
-                  <div style={{ fontSize: "0.64rem", color: "#ffffff", opacity: 0.8, marginTop: "2px" }}>
+                  <div style={{ fontSize: "0.64rem", color: "#ffffff", marginTop: "2px" }}>
                     {plan.monthsToPayoff} months total
                   </div>
                 </div>
