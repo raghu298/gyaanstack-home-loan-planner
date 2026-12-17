@@ -27,7 +27,7 @@ export function SharePlanButton({ results }: Props) {
       `  - ${formatINR(Math.round(totalInterestSaved))} in interest saved`,
       `  - ${totalMonthsSaved} months earlier payoff`,
       ``,
-      `Calculator: https://prepaymentledger.in`,
+      `Calculator: https://blog.gyaanstack.com/home-loan-planner/`,
     ];
     return lines.join("\n");
   };
@@ -60,7 +60,7 @@ export function SharePlanButton({ results }: Props) {
 
   const handleTwitter = () => {
     const tweet = encodeURIComponent(
-      `Projected home loan interest saved: ${formatINR(Math.round(totalInterestSaved))}.\n\nCalculator: https://prepaymentledger.in #HomeLoan #PersonalFinance`
+      `Projected home loan interest saved: ${formatINR(Math.round(totalInterestSaved))}.\n\nCalculator: https://blog.gyaanstack.com/home-loan-planner/ #HomeLoan #PersonalFinance`
     );
     window.open(`https://twitter.com/intent/tweet?text=${tweet}`, "_blank", "noopener");
     trackEvent("plan_shared", { method: "twitter", loanCount });

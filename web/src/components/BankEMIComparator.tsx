@@ -9,15 +9,12 @@ interface EMIRow {
   totalPaid: number;
 }
 
+// Example rates only, not any bank's live rate. Users should enter the rate their bank quotes.
 const BANK_RATES: { bank: string; rate: number }[] = [
-  { bank: "SBI", rate: 8.50 },
-  { bank: "HDFC", rate: 8.75 },
-  { bank: "ICICI", rate: 8.75 },
-  { bank: "Kotak", rate: 8.70 },
-  { bank: "Axis", rate: 8.75 },
-  { bank: "PNB", rate: 8.50 },
-  { bank: "BOB", rate: 8.60 },
-  { bank: "LIC HFL", rate: 8.50 },
+  { bank: "Example 7.5%", rate: 7.5 },
+  { bank: "Example 8%", rate: 8.0 },
+  { bank: "Example 8.5%", rate: 8.5 },
+  { bank: "Example 9%", rate: 9.0 },
 ];
 
 function calcEmi(principal: number, annualRate: number, months: number): number {
@@ -37,7 +34,7 @@ export function BankEMIComparator() {
   const rows: EMIRow[] = useMemo(() => {
     const allRates = [
       ...BANK_RATES,
-      { bank: "Custom / Your Rate", rate: customRate },
+      { bank: "Custom / Your rate", rate: customRate },
     ];
     return allRates
       .map(({ bank, rate }) => {
@@ -87,7 +84,7 @@ export function BankEMIComparator() {
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.76rem" }}>
           <thead>
             <tr style={{ borderBottom: "1px solid var(--line-strong)", background: "var(--panel)" }}>
-              <th style={{ textAlign: "left", padding: "6px 8px", color: "var(--ink-soft)" }}>Bank</th>
+              <th style={{ textAlign: "left", padding: "6px 8px", color: "var(--ink-soft)" }}>Rate</th>
               <th style={{ textAlign: "right", padding: "6px 8px", color: "var(--ink-soft)" }}>Rate %</th>
               <th style={{ textAlign: "right", padding: "6px 8px", color: "var(--ink-soft)" }}>EMI ₹</th>
               <th style={{ textAlign: "right", padding: "6px 8px", color: "var(--ink-soft)" }}>Total Interest</th>
@@ -129,7 +126,7 @@ export function BankEMIComparator() {
       </div>
 
       <div style={{ fontSize: "0.68rem", color: "var(--ink-faint)", marginTop: "8px", lineHeight: "1.3" }}>
-        Rates shown are indicative for salaried borrowers with CIBIL 750 or higher. Actual rates vary by credit profile and property type.
+        Example rates — check your bank's current rate. Enter the rate you were quoted as your own rate to compare.
       </div>
     </div>
   );

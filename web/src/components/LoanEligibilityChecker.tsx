@@ -37,14 +37,23 @@ export function LoanEligibilityChecker() {
         (ratePct / 100 / 12 * Math.pow(1 + ratePct / 100 / 12, tenureMonths)) / 1000) * 1000
     : 0;
 
-  const maxLoanByLTV = Math.floor(propertyValue * config.ltv / 1000) * 1000;
+  // RBI loan-to-value limits for home loans: up to ₹30 L: 90%, ₹30–75 L: 80%, above ₹75 L: 75% of the property value
+  const homeCap = (v: number) => {
+    if (0.9 * v <= 3_000_000) return 0.9 * v;
+    if (0.8 * v <= 3_000_000) return 3_000_000;
+    if (0.8 * v <= 7_500_000) return 0.8 * v;
+    if (0.75 * v <= 7_500_000) return 7_500_000;
+    return 0.75 * v;
+  };
+  const maxLoanByLTV = Math.floor((loanType === "home" ? homeCap(propertyValue) : propertyValue * config.ltv) / 1000) * 1000;
+  const ltvPct = propertyValue > 0 ? Math.round((maxLoanByLTV / propertyValue) * 100) : 0;
   const maxLoan = loanType === "personal" || loanType === "education"
     ? maxLoanByIncome
     : Math.min(maxLoanByIncome, maxLoanByLTV);
 
   const actualEmi = maxLoan > 0 ? monthlyEmiCalc(maxLoan, ratePct, tenureMonths) : 0;
   const dtiOk = maxAllowedEmi > 0;
-  const ltvOk = maxLoan <= maxLoanByLTV;
+  const ltvOk = maxLoanByIncome <= maxLoanByLTV;
 
   return (
     <div className="panel" style={{ marginTop: "16px" }}>
@@ -104,7 +113,7 @@ export function LoanEligibilityChecker() {
 
       <div style={{ marginBottom: "14px" }}>
         <div className="slider-meta" style={{ marginBottom: "4px" }}>
-          <span>Interest Rate (typical: {config.rateHint})</span><span><b>{ratePct}%</b></span>
+          <span>Interest Rate (use the rate your bank quotes)</span><span><b>{ratePct}%</b></span>
         </div>
         <input type="range" min={6} max={24} step={0.25} value={ratePct}
           onChange={(e) => setRatePct(Number(e.target.value))} style={{ width: "100%" }} />
@@ -124,7 +133,7 @@ export function LoanEligibilityChecker() {
         <div style={{ marginTop: "8px", display: "flex", gap: "10px", fontSize: "0.72rem" }}>
           <span style={{ color: dtiOk ? "var(--emerald)" : "var(--clay)" }}>{dtiOk ? "EMI share OK" : "EMIs too high for your income"}</span>
           {(loanType === "home" || loanType === "car" || loanType === "lap") && (
-            <span style={{ color: ltvOk ? "var(--emerald)" : "var(--gs-amber)" }}>{ltvOk ? `LTV OK (${(config.ltv * 100).toFixed(0)}%)` : `LTV cap applied`}</span>
+            <span style={{ color: ltvOk ? "var(--emerald)" : "var(--gs-amber)" }}>{ltvOk ? `Within the ${loanType === "home" ? "RBI " : ""}loan-to-value limit (${ltvPct}% of property value)` : `Capped at ${ltvPct}% of property value (${loanType === "home" ? "RBI " : ""}loan-to-value limit): ${formatINR(maxLoanByLTV)}. Down payment needed: ${formatINR(propertyValue - maxLoanByLTV)}`}</span>
           )}
         </div>
       </div>

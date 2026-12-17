@@ -9,7 +9,7 @@ interface Props {
 export function ForeclosureCalculator({ results }: Props) {
   const [selectedLoanId, setSelectedLoanId] = useState<string>(() => results[0]?.loan.id ?? "");
   const [atMonth, setAtMonth] = useState<number>(12);
-  const [penaltyPct, setPenaltyPct] = useState<number>(2);
+  const [penaltyPct, setPenaltyPct] = useState<number>(0);
 
   if (results.length === 0) return null;
 
@@ -72,7 +72,7 @@ export function ForeclosureCalculator({ results }: Props) {
         </div>
         <div>
           <div className="slider-meta" style={{ marginBottom: "4px" }}>
-            <span>Penalty Rate</span>
+            <span>Prepayment fee (0% for floating-rate loans)</span>
             <span><b>{penaltyPct}%</b></span>
           </div>
           <input
@@ -81,6 +81,7 @@ export function ForeclosureCalculator({ results }: Props) {
             onChange={(e) => setPenaltyPct(Number(e.target.value))}
             style={{ width: "100%" }}
           />
+          <div style={{ fontSize: "0.68rem", color: "var(--ink-faint)", marginTop: "4px" }}>Fixed-rate loans may have a fee — check your sanction letter.</div>
         </div>
       </div>
 
@@ -90,7 +91,7 @@ export function ForeclosureCalculator({ results }: Props) {
           <span><b>{formatINR(Math.round(outstandingAtMonth))}</b></span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem" }}>
-          <span>Foreclosure Penalty ({penaltyPct}%):</span>
+          <span>Prepayment fee ({penaltyPct}%):</span>
           <span style={{ color: "var(--clay)" }}><b>{formatINR(penaltyAmount)}</b></span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.9rem", fontWeight: "700", borderTop: "1px dashed var(--line-strong)", paddingTop: "7px" }}>

@@ -52,13 +52,15 @@ export function RentVsBuyCalculator() {
 
     yearData.push({ year: y, rent: Math.round(cumulativeRent), buy: Math.round(netBuyCost), propertyValue: Math.round(propertyValue) });
 
-    if (buyWinsAt === null && netBuyCost < cumulativeRent) {
-      buyWinsAt = y;
-    }
   }
 
   const finalRent = yearData[MAX_YEARS - 1].rent;
   const finalBuy = yearData[MAX_YEARS - 1].buy;
+  // The verdict follows the 30-year totals; the year shown is when buying becomes cheaper and stays cheaper.
+  if (finalBuy < finalRent) {
+    buyWinsAt = MAX_YEARS;
+    for (let i = MAX_YEARS - 1; i >= 0 && yearData[i].buy < yearData[i].rent; i--) buyWinsAt = yearData[i].year;
+  }
 
   return (
     <div className="panel" style={{ marginTop: "16px" }}>
@@ -101,7 +103,7 @@ export function RentVsBuyCalculator() {
         </div>
         <div style={{ background: "var(--panel)", border: "1px solid var(--line)", borderRadius: "3px", padding: "10px", textAlign: "center" }}>
           <div style={{ fontSize: "0.68rem", color: "var(--ink-soft)", marginBottom: "4px" }}>30-YR NET BUY COST</div>
-          <div style={{ fontWeight: "800", fontSize: "1rem", color: finalBuy < finalRent ? "var(--emerald)" : "var(--clay)" }}>{formatINR(Math.abs(finalBuy))}</div>
+          <div style={{ fontWeight: "800", fontSize: "1rem", color: finalBuy < finalRent ? "var(--emerald)" : "var(--clay)" }}>{finalBuy < 0 ? `Gain ${formatINR(-finalBuy)}` : formatINR(finalBuy)}</div>
         </div>
       </div>
 
@@ -111,8 +113,8 @@ export function RentVsBuyCalculator() {
         borderRadius: "3px", padding: "10px 12px", fontSize: "0.8rem", fontWeight: "600", textAlign: "center"
       }}>
         {buyWinsAt
-          ? `🏡 Buying becomes cheaper after Year ${buyWinsAt} — property appreciation pays off.`
-          : `🏢 Renting is cheaper over 30 years at these parameters.`}
+          ? `Buying is cheaper over 30 years with these inputs. It becomes cheaper from year ${buyWinsAt} and stays cheaper.`
+          : `Renting stays cheaper over 30 years with these inputs.`}
       </div>
 
       <div style={{ fontSize: "0.68rem", color: "var(--ink-faint)", marginTop: "8px", lineHeight: "1.3" }}>

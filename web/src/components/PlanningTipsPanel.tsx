@@ -10,9 +10,9 @@ const TIPS = [
   { trigger: "lowPrepay", text: "You have no prepayments configured. Adding Rs 5,000/month from Month 1 can reduce the payoff timeline." },
   { trigger: "longTenure", text: "Tenure above 20 years can produce a high interest share. Test extra payments in years 1 to 5." },
   { trigger: "multiLoan", text: "With multiple loans, compare the avalanche strategy by prioritizing the highest interest rate first." },
-  { trigger: "emiTooHigh", text: "Your combined EMI exceeds 40% of a typical income. Consider a windfall prepayment to reduce your monthly obligation." },
+  { trigger: "emiTooHigh", text: "Your EMIs add up to more than ₹60,000 a month. Check they stay under about 40% of your take-home pay (enter it in Risk checks)." },
   { trigger: "goodSaver", text: "You're on track to save significant interest! Consider using the saved EMI budget to build an emergency fund (6 months of expenses)." },
-  { trigger: "taxOptimize", text: "Don't forget Section 24b: claim up to ₹2L of home loan interest as a tax deduction. This lowers your effective interest cost." },
+  { trigger: "taxOptimize", text: "Old tax regime only: up to ₹2 L of home loan interest a year is deductible (Section 24(b), home you live in). The new regime has no such deduction." },
   { trigger: "balanceTransfer", text: "If your existing loan rate is 1%+ above current market rate, a balance transfer to a new lender could be worth exploring." },
 ];
 

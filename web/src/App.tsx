@@ -9,7 +9,6 @@ import { RulesPanel } from "./components/RulesPanel";
 import { DebtMilestones } from "./components/DebtMilestones";
 import { RolloverPlanner } from "./components/RolloverPlanner";
 import { PortfolioBalanceChart } from "./components/PortfolioBalanceChart";
-import { PaywallModal } from "./components/PaywallModal";
 import { MarketingLandingPage } from "./components/MarketingLandingPage";
 import { TaxSavingsDeductor } from "./components/TaxSavingsDeductor";
 import { InvestmentVsPrepay } from "./components/InvestmentVsPrepay";
@@ -38,16 +37,20 @@ import { DebtFreeCountdown } from "./components/DebtFreeCountdown";
 import { LettersToEditor } from "./components/LettersToEditor";
 import { PartPaymentPlanner } from "./components/PartPaymentPlanner";
 import { computeLoan, type Loan, type PrepayEntry, type LoanResult } from "./engine/planning";
-import { downloadScheduleCSV, downloadCSV } from "./engine/csv";
-import { formatINR } from "./engine/format";
+import { downloadScheduleCSV } from "./engine/csv";
 import { trackEvent } from "./engine/analytics";
-import { clearLocalLeads, loadLocalLeads, savePlanLead, loadSharedPlan, type LeadRecord } from "./services/persistence";
 
 const STORAGE_KEY = "prepayment-ledger-v1";
 
-const DEFAULT_LOANS: Loan[] = [
-  { id: "A", name: "Loan A", outstanding: 3_500_000, ratePct: 7.25, tenureMonths: 180, startYYYYMM: "2026-07", preEmiInterest: 17877, ruleset: "hdfc", rateChanges: [] },
-  { id: "B", name: "Loan B", outstanding: 5_000_000, ratePct: 7.5, tenureMonths: 180, startYYYYMM: "2026-07", preEmiInterest: 0, ruleset: "hdfc", rateChanges: [] },
+const thisMonth = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+};
+
+const SAMPLE_NAME = "Sample (replace with your loan)";
+
+const defaultLoans = (): Loan[] => [
+  { id: "A", name: SAMPLE_NAME, outstanding: 3_500_000, ratePct: 7.25, tenureMonths: 180, startYYYYMM: thisMonth(), preEmiInterest: 0, ruleset: "rbi", rateChanges: [] },
 ];
 
 interface State {
@@ -69,14 +72,14 @@ function load(): State {
         parsed.loans = parsed.loans.map((l: Partial<Loan>) => ({
           ...l,
           preEmiInterest: l.preEmiInterest ?? 0,
-          ruleset: l.ruleset ?? "hdfc",
+          ruleset: l.ruleset ?? "rbi",
           rateChanges: l.rateChanges ?? [],
         }));
       }
       return parsed as State;
     }
   } catch { /* ignore */ }
-  return { loans: structuredClone(DEFAULT_LOANS), entries: [] };
+  return { loans: defaultLoans(), entries: [] };
 }
 
 let idSeq = 1;
@@ -90,7 +93,7 @@ const WORKFLOW_STEPS = [
   { id: "prepayments", label: "Prepay", detail: "Extra payments" },
   { id: "schedule", label: "Schedule", detail: "Charts and table" },
   { id: "tools", label: "Tools", detail: "Advanced checks" },
-  { id: "save-plan", label: "Save", detail: "Export or sync" },
+  { id: "save-plan", label: "Save", detail: "Save, print or export" },
 ] as const;
 
 const TOOL_TABS: Record<RightTab, { title: string; detail: string }> = {
@@ -118,7 +121,6 @@ const TOOL_TABS: Record<RightTab, { title: string; detail: string }> = {
 
 export function App() {
   const [state, setState] = useState<State>(load);
-  const [isPaywallOpen, setIsPaywallOpen] = useState(false);
   const [view, setView] = useState<"landing" | "app">(() => {
     if ((import.meta as ImportMeta & { env: { MODE: string } }).env.MODE === "test") {
       return "app";
@@ -126,41 +128,7 @@ export function App() {
     return "landing";
   });
 
-  const [leads, setLeads] = useState<LeadRecord[]>(loadLocalLeads);
-
-  const [sharedPlanLoading, setSharedPlanLoading] = useState(false);
-  const [sharedPlanError, setSharedPlanError] = useState("");
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const shareId = params.get("share");
-    if (shareId) {
-      setSharedPlanLoading(true);
-      setSharedPlanError("");
-      loadSharedPlan(shareId).then((sharedState) => {
-        setSharedPlanLoading(false);
-        if (sharedState) {
-          setState(sharedState);
-          setView("app");
-          trackEvent("shared_plan_loaded", { shareId });
-        } else {
-          setSharedPlanError("Could not load the shared plan or link has expired.");
-        }
-      });
-    }
-  }, []);
-
-  const handleCaptureLead = async (email: string, newsletter: boolean) => {
-    const totalSavings = results.reduce((sum, res) => sum + res.comparison.interestSaved, 0);
-    const result = await savePlanLead({
-      email,
-      newsletter,
-      calculatedSavings: totalSavings,
-      state,
-    });
-    setLeads(loadLocalLeads());
-    return result;
-  };
+  const [saveMsg, setSaveMsg] = useState("");
 
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem("theme") === "dark";
@@ -287,7 +255,7 @@ export function App() {
   const removeEntry = (id: string) =>
     setState((s) => ({ ...s, entries: s.entries.filter((e) => e.id !== id) }));
 
-  const reset = () => setState({ loans: structuredClone(DEFAULT_LOANS), entries: [] });
+  const reset = () => setState({ loans: defaultLoans(), entries: [] });
 
   const exportWorkspaceJSON = () => {
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
@@ -339,26 +307,13 @@ export function App() {
       <>
         <MarketingLandingPage
           onGoToPlanner={() => changeView("app")}
-          onOpenPaywall={() => setIsPaywallOpen(true)}
         />
-        <PaywallModal isOpen={isPaywallOpen} onClose={() => setIsPaywallOpen(false)} onCapture={handleCaptureLead} />
       </>
     );
   }
 
   return (
     <div className="wrap">
-      {sharedPlanLoading && (
-        <div className="loading-banner">
-          Loading shared prepayment plan from cloud...
-        </div>
-      )}
-      {sharedPlanError && (
-        <div className="error-banner">
-          <span>{sharedPlanError}</span>
-          <button onClick={() => setSharedPlanError("")}>&times;</button>
-        </div>
-      )}
       <header className="masthead">
         <div>
           <div className="kicker">GyaanStack</div>
@@ -547,16 +502,21 @@ export function App() {
 
           <div className="actions" id="save-plan" style={{ marginTop: "12px", display: "flex", flexWrap: "wrap", gap: "8px" }}>
             <button className="btn" onClick={() => {
-              const totalSavings = results.reduce((sum, res) => sum + res.comparison.interestSaved, 0);
-              trackEvent("save_plan_cta_clicked", { savings: totalSavings });
-              setIsPaywallOpen(true);
-            }}>Save Plan & Get PDF (Free)</button>
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                setSaveMsg("Saved in this browser. It will be here when you come back on this device.");
+              } catch {
+                setSaveMsg("Could not save in this browser (private window?). Use Export JSON instead.");
+              }
+            }}>Save in this browser</button>
+            <button className="btn ghost" onClick={() => window.print()}>Download PDF / Print</button>
             <button className="btn ghost" onClick={() => downloadScheduleCSV(results)}>Download CSV</button>
             <button className="btn ghost" onClick={exportWorkspaceJSON}>Export JSON</button>
             <button className="btn ghost" onClick={() => document.getElementById("import-json-file")?.click()}>Import JSON</button>
             <input type="file" id="import-json-file" accept=".json" onChange={importWorkspaceJSON} style={{ display: "none" }} />
-            <button className="btn ghost" onClick={reset}>Reset to defaults</button>
+            <button className="btn ghost" onClick={() => { if (window.confirm("Delete your loans and start again with the sample loan?")) reset(); }}>Reset to sample</button>
           </div>
+          {saveMsg && <p className="save-msg" role="status">{saveMsg}</p>}
 
           {loans.length >= 1 && (
             <div style={{ marginTop: "8px" }}>
@@ -639,63 +599,6 @@ export function App() {
             </div>
           )}
 
-          {leads.length > 0 && (
-            <div className="panel s6" style={{ borderLeft: "4px solid var(--emerald)", width: "100%" }}>
-              <div className="panel-title">
-                <span className="num">Saved records</span> Captured plan requests ({leads.length})
-              </div>
-              <p style={{ fontSize: "0.82rem", color: "var(--ink-soft)", marginBottom: "14px", lineHeight: "1.4" }}>
-                Keeps a privacy-safe local save record, then syncs submitted contact details to Supabase when configured.
-              </p>
-              <div style={{ maxHeight: "250px", overflowY: "auto", border: "1px solid var(--line)", borderRadius: "3px", marginBottom: "14px" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.78rem" }}>
-                  <thead>
-                    <tr style={{ background: "var(--ink)", color: "var(--paper)" }}>
-                      <th style={{ padding: "8px", textAlign: "left" }}>Contact</th>
-                      <th style={{ padding: "8px", textAlign: "right" }}>Savings</th>
-                      <th style={{ padding: "8px", textAlign: "right" }}>Store</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {leads.map((l, index) => (
-                      <tr key={index} style={{ borderBottom: "1px solid var(--line)" }}>
-                        <td style={{ padding: "8px", fontWeight: "bold", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "160px" }} title={l.email}>{l.email}</td>
-                        <td style={{ padding: "8px", textAlign: "right", color: "var(--emerald)", fontWeight: 700 }}>
-                          {formatINR(l.calculatedSavings)}
-                        </td>
-                        <td style={{ padding: "8px", textAlign: "right", textTransform: "capitalize" }}>{l.savedTo}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div style={{ display: "flex", gap: "10px", flexDirection: "column" }}>
-                <button
-                  className="btn"
-                  onClick={() => {
-                    const headers = ["Contact", "Newsletter Opt-In", "Calculated Interest Savings", "Saved To", "Captured At"];
-                    const rows = leads.map(l => [l.email, l.newsletter ? "Yes" : "No", l.calculatedSavings, l.savedTo, `"${l.capturedAt}"`]);
-                    downloadCSV(headers, rows, "captured-customer-leads.csv");
-                  }}
-                  style={{ fontSize: "0.76rem", padding: "8px 14px", width: "100%" }}
-                >
-                  Export Leads to CSV
-                </button>
-                <button
-                  className="btn ghost"
-                  onClick={() => {
-                    if (confirm("Are you sure you want to clear the captured leads database?")) {
-                      clearLocalLeads();
-                      setLeads([]);
-                    }
-                  }}
-                  style={{ fontSize: "0.76rem", padding: "8px 14px", width: "100%" }}
-                >
-                  Clear Database
-                </button>
-              </div>
-            </div>
-          )}
         </aside>
       </div>
 
@@ -734,7 +637,6 @@ export function App() {
         </button>
       )}
 
-      <PaywallModal isOpen={isPaywallOpen} onClose={() => setIsPaywallOpen(false)} onCapture={handleCaptureLead} />
     </div>
   );
 }

@@ -5,7 +5,6 @@ import { formatCompactINR, formatDuration, formatINR } from "../engine/format";
 
 interface MarketingLandingPageProps {
   onGoToPlanner: () => void;
-  onOpenPaywall: () => void;
 }
 
 const WORKFLOW = [

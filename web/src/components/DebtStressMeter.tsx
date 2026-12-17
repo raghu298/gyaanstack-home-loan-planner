@@ -1,6 +1,6 @@
-import { useState } from "react";
 import type { LoanResult } from "../engine/planning";
 import { formatINR } from "../engine/format";
+import { IncomeInput, NeedIncome, useIncome } from "./IncomeInput";
 import { monthlyEmi } from "../engine/amortization";
 
 interface Props {
@@ -8,7 +8,7 @@ interface Props {
 }
 
 export function DebtStressMeter({ results }: Props) {
-  const [monthlyIncome, setMonthlyIncome] = useState<number>(150_000);
+  const [monthlyIncome, setMonthlyIncome] = useIncome();
 
   if (results.length === 0) return null;
 
@@ -56,22 +56,8 @@ export function DebtStressMeter({ results }: Props) {
         Debt Stress Gauge & Rate Shock buffer
       </div>
 
-      <div style={{ marginBottom: "12px" }}>
-        <div className="slider-meta" style={{ marginBottom: "4px" }}>
-          <span>Monthly Net Take-Home Income</span>
-          <span><b>{formatINR(monthlyIncome)}</b></span>
-        </div>
-        <input
-          type="range"
-          min={30_000}
-          max={500_000}
-          step={5000}
-          value={monthlyIncome}
-          onChange={(e) => setMonthlyIncome(Number(e.target.value))}
-          style={{ width: "100%" }}
-        />
-      </div>
-
+      <IncomeInput value={monthlyIncome} onChange={setMonthlyIncome} />
+      {!(monthlyIncome > 0) ? <NeedIncome /> : <>
       {/* DTI Gauge Visual */}
       <div style={{ marginBottom: "16px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem", marginBottom: "6px" }}>
@@ -108,6 +94,7 @@ export function DebtStressMeter({ results }: Props) {
           Maintain an emergency cash reserve of at least <b>{formatINR(shock2Diff * 6)}</b> (6 months of a 2% rate shock) to cushion against base-rate increases.
       </div>
       </div>
+      </>}
     </div>
   );
 }

@@ -1,5 +1,6 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { formatINR } from "../engine/format";
+import { IncomeInput, NeedIncome, useIncome } from "./IncomeInput";
 import type { LoanResult } from "../engine/planning";
 
 interface Props {
@@ -24,14 +25,14 @@ const DEFAULT_CATEGORIES: BudgetCategory[] = [
 ];
 
 export function MonthlyBudgetPlanner({ results }: Props) {
-  const [monthlyIncome, setMonthlyIncome] = useState(150_000);
+  const [monthlyIncome, setMonthlyIncome] = useIncome();
 
   if (results.length === 0) return null;
 
   const totalEmi = results.reduce((s, r) => s + r.emi, 0);
 
   const categories = useMemo(() => {
-    const emiPct = Math.round((totalEmi / monthlyIncome) * 100);
+    const emiPct = monthlyIncome > 0 ? Math.round((totalEmi / monthlyIncome) * 100) : 0;
     const remaining = Math.max(0, 100 - emiPct);
     const others = DEFAULT_CATEGORIES.slice(1);
     const othersTotal = others.reduce((s, c) => s + c.pct, 0);
@@ -57,15 +58,8 @@ export function MonthlyBudgetPlanner({ results }: Props) {
         Monthly Budget Planner
       </div>
 
-      <div style={{ marginBottom: "12px" }}>
-        <div className="slider-meta" style={{ marginBottom: "4px" }}>
-          <span>Net Monthly Take-Home</span>
-          <span><b>{formatINR(monthlyIncome)}</b></span>
-        </div>
-        <input type="range" min={30_000} max={500_000} step={5_000} value={monthlyIncome}
-          onChange={(e) => setMonthlyIncome(Number(e.target.value))} style={{ width: "100%" }} />
-      </div>
-
+      <IncomeInput value={monthlyIncome} onChange={setMonthlyIncome} />
+      {!(monthlyIncome > 0) ? <NeedIncome /> : <>
       {/* Stacked bar */}
       <div style={{ display: "flex", height: "20px", borderRadius: "3px", overflow: "hidden", marginBottom: "14px" }}>
         {displayCategories.map((c) => (
@@ -94,6 +88,7 @@ export function MonthlyBudgetPlanner({ results }: Props) {
         <span>EMI Burden Status:</span>
         <span style={{ fontWeight: "700", color: healthColor }}>{healthStatus} ({emiPct}% of income goes to EMIs)</span>
       </div>
+      </>}
     </div>
   );
 }

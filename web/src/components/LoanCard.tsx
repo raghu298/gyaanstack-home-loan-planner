@@ -127,6 +127,8 @@ export function LoanCard({ loan, emi, delay, onChange, onDelete, result }: Props
           <NumericInput
             label="Outstanding principal"
             value={loan.outstanding}
+            min={1000}
+            max={1_000_000_000}
             onChange={(val) => onChange({ outstanding: val })}
           />
 
@@ -136,11 +138,15 @@ export function LoanCard({ loan, emi, delay, onChange, onDelete, result }: Props
           value={loan.ratePct}
           onChange={(val) => onChange({ ratePct: val })}
           isDecimal={true}
+          min={0.1}
+          max={30}
         />
         <NumericInput
           label="Tenure (months)"
           value={loan.tenureMonths}
           onChange={(val) => onChange({ tenureMonths: val })}
+          min={1}
+          max={480}
         />
       </div>
 
@@ -154,7 +160,7 @@ export function LoanCard({ loan, emi, delay, onChange, onDelete, result }: Props
           <label>Lender Rules</label>
           <select
             aria-label="Lender rules"
-            value={loan.ruleset || "hdfc"}
+            value={loan.ruleset || "rbi"}
             onChange={(e) => onChange({ ruleset: e.target.value as LenderRuleset })}
             style={{
               width: "100%",
@@ -170,8 +176,8 @@ export function LoanCard({ loan, emi, delay, onChange, onDelete, result }: Props
               cursor: "pointer"
             }}
           >
-            <option value="hdfc">HDFC Rules</option>
-            <option value="rbi">RBI Floating</option>
+            <option value="rbi">RBI floating (any bank)</option>
+            <option value="hdfc">HDFC rules</option>
             <option value="custom">Custom Limits</option>
             <option value="none">No Validation</option>
           </select>
@@ -512,40 +518,46 @@ function NumericInput({
   value,
   onChange,
   isDecimal = false,
+  min = 0,
+  max = Number.MAX_SAFE_INTEGER,
 }: {
   label: string;
   value: number;
   onChange: (val: number) => void;
   isDecimal?: boolean;
+  min?: number;
+  max?: number;
 }) {
   const [editingValue, setEditingValue] = useState<string | null>(null);
+  const [error, setError] = useState("");
 
   const displayValue = editingValue !== null
     ? editingValue
     : (isDecimal ? value.toString() : value.toLocaleString("en-IN"));
 
+  const range = `${min.toLocaleString("en-IN")} and ${max.toLocaleString("en-IN")}`;
+  const check = (raw: string): number | null => {
+    const cleaned = raw.replace(/[,\s₹]/g, "");
+    const ok = isDecimal ? /^\d+(\.\d*)?$|^\.\d+$/.test(cleaned) : /^\d+$/.test(cleaned);
+    const n = Number(cleaned);
+    if (!ok || !Number.isFinite(n)) { setError(`Enter a number between ${range}.`); return null; }
+    if (n < min || n > max) { setError(`Enter a number between ${range}.`); return null; }
+    setError("");
+    return n;
+  };
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
-    if (raw === "") {
-      setEditingValue("");
-      return;
-    }
-    const cleanRegex = isDecimal ? /[^0-9.]/g : /[^0-9]/g;
-    const cleaned = raw.replace(cleanRegex, "");
-    
-    setEditingValue(cleaned);
-    
-    const parsed = Number(cleaned);
-    if (!isNaN(parsed) && cleaned !== "") {
-      onChange(parsed);
-    }
+    setEditingValue(raw);
+    if (raw.trim() === "") { setError(`Enter a number between ${range}.`); return; }
+    const n = check(raw);
+    if (n !== null) onChange(n);
   };
 
   const handleBlur = () => {
+    // Invalid or empty input never changes the plan: go back to the last good value.
     setEditingValue(null);
-    if (editingValue === "") {
-      onChange(0);
-    }
+    setError("");
   };
 
   return (
@@ -553,11 +565,14 @@ function NumericInput({
       <label>{label}</label>
       <input
         aria-label={label}
+        aria-invalid={error ? true : undefined}
         value={displayValue}
         onChange={handleChange}
         onBlur={handleBlur}
         inputMode={isDecimal ? "decimal" : "numeric"}
+        style={error ? { borderColor: "var(--clay)" } : undefined}
       />
+      {error && <small role="alert" style={{ color: "var(--clay)", fontSize: "0.72rem" }}>{error} The plan keeps the last valid value.</small>}
     </div>
   );
 }

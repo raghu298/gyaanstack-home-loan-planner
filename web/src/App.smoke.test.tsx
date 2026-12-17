@@ -23,10 +23,27 @@ beforeAll(() => {
 });
 
 beforeEach(() => localStorage.clear());
+
+// Two saved loans, as a returning user would have them (the first visit shows one sample loan).
+const seedTwoLoans = () => localStorage.setItem("prepayment-ledger-v1", JSON.stringify({
+  loans: [
+    { id: "A", name: "Loan A", outstanding: 3_500_000, ratePct: 7.25, tenureMonths: 180, startYYYYMM: "2026-07", preEmiInterest: 0, ruleset: "hdfc", rateChanges: [] },
+    { id: "B", name: "Loan B", outstanding: 5_000_000, ratePct: 7.5, tenureMonths: 180, startYYYYMM: "2026-07", preEmiInterest: 0, ruleset: "hdfc", rateChanges: [] },
+  ],
+  entries: [],
+}));
 afterEach(() => cleanup());
 
 describe("App smoke", () => {
+  it("first visit shows one sample loan on RBI rules", () => {
+    render(<App />);
+    expect((screen.getByLabelText("Loan name") as HTMLInputElement).value).toMatch(/Sample/);
+    expect(screen.getAllByText(/31,951/).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: /Add a prepayment/i }).length).toBe(1);
+  });
+
   it("mounts and shows the masthead + verified default EMI", () => {
+    seedTwoLoans();
     render(<App />);
     expect(screen.getAllByText(/GyaanStack/i).length).toBeGreaterThan(0);
     // Loan A default EMI (35L @ 7.25% / 180) = ₹31,951 — must appear.
@@ -36,6 +53,7 @@ describe("App smoke", () => {
   });
 
   it("shows zero savings before any prepayment, then savings after adding one", () => {
+    seedTwoLoans();
     render(<App />);
     // Headline 'Interest saved' card present.
     expect(screen.getAllByText(/Interest saved/i).length).toBeGreaterThan(0);
@@ -51,6 +69,7 @@ describe("App smoke", () => {
   });
 
   it("windfall simulator names a recommended loan", () => {
+    seedTwoLoans();
     render(<App />);
     // Default windfall 5L @ month 12 -> Loan B saves more, so a recommended marker shows.
     expect(screen.getAllByText(/Recommended/i).length).toBeGreaterThan(0);
@@ -80,6 +99,7 @@ describe("App smoke", () => {
   });
 
   it("renders the windfall split allocation recommendation", () => {
+    seedTwoLoans();
     render(<App />);
     expect(screen.getAllByText(/Recommended windfall allocation/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Projected interest saved/i).length).toBeGreaterThan(0);

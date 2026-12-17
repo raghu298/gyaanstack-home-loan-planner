@@ -2055,3 +2055,30 @@ body.dark .gs-mock li i { color: #04221b; }
 @container workspace (max-width: 940px) { .col-right > .panel:first-child { position: static; } }
 .gs-opt .gs-tags { min-height: 26px; }
 .gs-top nav.gs-links { gap: 22px; margin-left: 12px; }
+
+/* ================= QA fixes (Dec 2026) ================= */
+/* brand teal everywhere, also in dark mode (no leftover blue) */
+body.dark { --color-primary: #2bb3a0; --color-primary-hover: #5fd0bf; --color-primary-foreground: #04221b; --color-ring: #2bb3a0; --color-blue-50: #0f2e2a; --color-blue-600: #2bb3a0; --color-blue-700: #5fd0bf; }
+/* visible keyboard focus */
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #0B7A6B !important; outline-offset: 2px; }
+body.dark button:focus-visible, body.dark input:focus-visible, body.dark select:focus-visible, body.dark a:focus-visible { outline-color: #2bb3a0 !important; }
+/* sticky top bar must not cover headings after an anchor jump */
+html { scroll-padding-top: 84px; }
+section[id], [id].gs-sec, .panel[id] { scroll-margin-top: 84px; }
+/* tap targets: at least 40px on phones */
+@media (max-width: 768px) {
+  .gs-jump a, .gs-footer nav a, .gs-footer .gs-logo, .gs-top a { display: inline-flex; align-items: center; min-height: 40px; padding-block: 8px; }
+  .gs-footer nav a { padding-inline: 4px; }
+  label:has(> input[type=checkbox]), .gs-toggle, .gs-check, .gs-list label { min-height: 40px; display: flex; align-items: center; gap: 8px; }
+  input[type=checkbox] { width: 20px; height: 20px; flex: none; }
+}
+.save-msg { margin: 8px 0 0; font-size: 0.84rem; color: var(--emerald); }
+.income-input input { font: inherit; padding: 9px 11px; border: 1px solid var(--input-border, var(--line-strong)); border-radius: 6px; background: var(--input-bg, var(--paper)); color: var(--ink); }
+/* print / save as PDF: just the plan */
+@media print {
+  .gs-top, .masthead button, .actions, .tool-switcher-head, .workflow-nav, .save-msg, button, input[type=file], [title="Scroll to Top"] { display: none !important; }
+  body, body.dark { background: #fff !important; color: #000 !important; }
+  .panel, .gs-card, table, tr { break-inside: avoid; box-shadow: none !important; }
+  .grid { display: block !important; }
+  a { color: #000; text-decoration: none; }
+}
