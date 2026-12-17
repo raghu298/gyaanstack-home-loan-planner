@@ -75,7 +75,7 @@ export function BalanceTransferAdvisor({ results }: Props) {
     <div className="panel" style={{ marginTop: "16px" }}>
       <div className="panel-title">
         <span className="num">🔄</span>
-        Balance Transfer Evaluator (Sec 5)
+        Balance transfer check
       </div>
 
       <p style={{ fontSize: "0.82rem", color: "var(--ink-soft)", margin: "-4px 0 16px 0", lineHeight: "1.4" }}>

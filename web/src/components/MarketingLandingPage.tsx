@@ -58,6 +58,7 @@ export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProp
   return (
     <div className="product-page">
       <header className="product-topbar gs-top">
+        <div className="gs-top-in">
         <a className="gs-logo" href="https://gyaanstack.com/?utm_source=home-loan">GyaanStack<i>.</i></a>
         <nav className="gs-links" aria-label="GyaanStack">
           <a href="https://gyaanstack.com/?utm_source=home-loan">Library</a>
@@ -65,6 +66,7 @@ export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProp
           <a href="https://blog.gyaanstack.com/tools/?utm_source=home-loan">Free tools</a>
         </nav>
         <button type="button" id="hero-cta-free" className="gs-btn p sm" onClick={onGoToPlanner}>Open full planner</button>
+        </div>
       </header>
 
       <main>
@@ -89,6 +91,20 @@ export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProp
               <div><b>24(b)</b><span>and 80C tax saving</span></div>
               <div><b>0</b><span>data sent anywhere</span></div>
             </div>
+          </div>
+          <div className="gs-mock" aria-hidden="true">
+            <div className="gs-mock-card">
+              <div className="gs-mock-top"><span className="gs-mock-dot" /> Email from your bank</div>
+              <p className="gs-mock-h">SBI · ROI changed <b>7.65% → 8.25%</b></p>
+              <p className="gs-mock-s">Choose one option within 15 days</p>
+              <ul>
+                <li><b>a</b><span>Same EMI, longer loan</span><em>+1 yr 8 mo</em></li>
+                <li><b>b</b><span>Part-payment</span><em>₹1.76 L once</em></li>
+                <li className="win"><b>c</b><span>Higher EMI <i>cheapest</i></span><em>+₹1,606/mo</em></li>
+                <li><b>d</b><span>A bit of both</span><em>+₹803/mo</em></li>
+              </ul>
+            </div>
+            <div className="gs-mock-badge">Saves <b>₹4.35 L</b></div>
           </div>
         </section>
 

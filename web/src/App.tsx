@@ -398,7 +398,8 @@ export function App() {
               justifyContent: "center",
               cursor: "pointer",
               color: "var(--ink)",
-              fontSize: "1.1rem",
+              fontSize: "0.8rem",
+              fontWeight: 700,
               transition: "all 0.2s"
             }}
             title="Toggle Light/Dark Theme"
@@ -415,7 +416,7 @@ export function App() {
       <div className="rule-row">
         <span>{loans.length} loan{loans.length !== 1 ? 's' : ''} configured</span>
         <span>Tenure-reduction model</span>
-        <span><b>Adjust inputs</b> and compare payoff dates</span>
+        <span>Adjust inputs and compare payoff dates</span>
         <span>Everything stays in your browser</span>
       </div>
 
@@ -434,9 +435,9 @@ export function App() {
       <div className="grid">
         <aside className="col-left" id="loan-setup">
           {loans.length > 1 && (
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", fontSize: "0.74rem", color: "var(--ink-soft)" }}>
-              <span>Sort priority:</span>
-              <div style={{ display: "flex", gap: "6px" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", fontSize: "0.8rem", color: "var(--ink-soft)" }}>
+              <span>Sort loans:</span>
+              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                 <button className="btn ghost" onClick={() => sortLoans("rate")} style={{ fontSize: "0.68rem", padding: "2px 6px" }}>By Rate</button>
                 <button className="btn ghost" onClick={() => sortLoans("balance")} style={{ fontSize: "0.68rem", padding: "2px 6px" }}>By Balance</button>
                 <button className="btn ghost" onClick={() => sortLoans("name")} style={{ fontSize: "0.68rem", padding: "2px 6px" }}>By Name</button>

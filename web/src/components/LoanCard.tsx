@@ -146,7 +146,7 @@ export function LoanCard({ loan, emi, delay, onChange, onDelete, result }: Props
 
       <div className="field row2">
         <NumericInput
-          label="Pre-EMI Interest (Rs)"
+          label="Pre-EMI paid (₹)"
           value={loan.preEmiInterest || 0}
           onChange={(val) => onChange({ preEmiInterest: Math.max(0, val) })}
         />
@@ -352,7 +352,7 @@ export function LoanCard({ loan, emi, delay, onChange, onDelete, result }: Props
       {/* Principal Moratorium Simulator */}
       <div style={{ marginTop: "16px", paddingTop: "12px", borderTop: "1px dashed var(--line-strong)", marginBottom: "12px" }}>
         <label style={{ display: "block", fontSize: "0.68rem", letterSpacing: "0.13em", textTransform: "uppercase", color: "var(--ink-soft)", fontWeight: "600", marginBottom: "8px" }}>
-          Moratorium Option (Sec 8)
+          Pause EMIs (moratorium)
         </label>
         
         <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.82rem", color: "var(--ink)", cursor: "pointer", marginBottom: "8px" }}>
@@ -376,7 +376,7 @@ export function LoanCard({ loan, emi, delay, onChange, onDelete, result }: Props
             }}
             style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "var(--emerald)" }}
           />
-          <span>Simulate Principal Moratorium (Pause Payments)</span>
+          <span>Pause or reduce EMIs for a few months (interest still adds up)</span>
         </label>
 
         {loan.moratoriumStart !== undefined && (
@@ -456,7 +456,7 @@ export function LoanCard({ loan, emi, delay, onChange, onDelete, result }: Props
       {/* Balloon Payments Simulator */}
       <div style={{ marginTop: "16px", paddingTop: "12px", borderTop: "1px dashed var(--line-strong)", marginBottom: "12px" }}>
         <label style={{ display: "block", fontSize: "0.68rem", letterSpacing: "0.13em", textTransform: "uppercase", color: "var(--ink-soft)", fontWeight: "600", marginBottom: "8px" }}>
-          Balloon Payments (Sec 9)
+          Big one-time payments
         </label>
         
         {/* List of existing balloon payments */}

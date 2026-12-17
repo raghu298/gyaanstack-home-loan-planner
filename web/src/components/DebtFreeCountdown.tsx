@@ -41,13 +41,12 @@ export function DebtFreeCountdown({ results }: Props) {
   useEffect(() => {
     if (!targetDate) return;
 
-    const interval = setInterval(() => {
+    const tick = () => {
       const now = new Date();
       const difference = targetDate.getTime() - now.getTime();
 
       if (difference <= 0) {
         setTimeLeft({ years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0, isOver: true });
-        clearInterval(interval);
         return;
       }
 
@@ -87,7 +86,9 @@ export function DebtFreeCountdown({ results }: Props) {
         seconds: secondsLeft,
         isOver: false,
       });
-    }, 1000);
+    };
+    tick();
+    const interval = setInterval(tick, 1000);
 
     return () => clearInterval(interval);
   }, [targetDate]);

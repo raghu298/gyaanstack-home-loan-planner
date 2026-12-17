@@ -92,7 +92,7 @@ export function MonthlyBudgetPlanner({ results }: Props) {
 
       <div style={{ marginTop: "12px", padding: "8px 10px", borderRadius: "3px", background: "var(--panel)", border: "1px solid var(--line)", fontSize: "0.78rem", display: "flex", justifyContent: "space-between" }}>
         <span>EMI Burden Status:</span>
-        <span style={{ fontWeight: "700", color: healthColor }}>{healthStatus} ({emiPct}% FOIR)</span>
+        <span style={{ fontWeight: "700", color: healthColor }}>{healthStatus} ({emiPct}% of income goes to EMIs)</span>
       </div>
     </div>
   );

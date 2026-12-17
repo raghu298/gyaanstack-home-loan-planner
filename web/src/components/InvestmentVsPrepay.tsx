@@ -87,7 +87,7 @@ export function InvestmentVsPrepay({ results }: Props) {
             {formatCompactINR(netInvestmentGain)}
           </div>
           <div style={{ fontSize: "0.66rem", color: "var(--ink-faint)", marginTop: "2px" }}>
-            Net CAGR Gains
+            Gain if invested
           </div>
         </div>
       </div>
@@ -100,7 +100,9 @@ export function InvestmentVsPrepay({ results }: Props) {
         fontSize: "0.8rem",
         color: "var(--ink)"
       }}>
-        {prepayWins ? (
+        {Math.round(Math.abs(difference)) === 0 ? (
+          <div>Add a prepayment in step 03 to compare prepaying with investing the same money.</div>
+        ) : prepayWins ? (
           <div>
             <b>Prepayment is ahead in this model.</b> It saves <b>{formatINR(Math.round(-difference))}</b> more than investing at {cagr}% CAGR.
           </div>
