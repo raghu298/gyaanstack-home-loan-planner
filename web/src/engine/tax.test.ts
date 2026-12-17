@@ -183,11 +183,11 @@ describe("computeTaxSavings — New Regime", () => {
 // ─── computeRegimeVerdict ───────────────────────────────────────────────────
 
 describe("computeRegimeVerdict", () => {
-  const yearsWithHighInterest = makeYears(10, 250_000, 100_000); // 2.5L interest, 100k principal
   const yearsWithLowInterest = makeYears(10, 10_000, 10_000);
 
   it("recommends Old Regime when home loan deductions yield massive savings", () => {
-    const verdict = computeRegimeVerdict(yearsWithHighInterest, 900_000, 0, "self");
+    // FY 2026-27 new-regime slabs: old regime only wins with very large deductions (let-out, no interest cap)
+    const verdict = computeRegimeVerdict(makeYears(10, 1_000_000, 100_000), 3_000_000, 0, "let");
     expect(verdict.recommendation).toBe("old");
     expect(verdict.lifetimeOldTax).toBeLessThan(verdict.lifetimeNewTax);
     expect(verdict.lifetimeSavings).toBeGreaterThan(0);
@@ -203,14 +203,14 @@ describe("computeRegimeVerdict", () => {
   it("calculates crossover year correctly as interest paid decreases", () => {
     // Interest is high in year 1-3, then drops to zero from year 4 onwards
     const summaries: LoanYearSummary[] = [
-      { annualInterest: 200_000, annualPrincipal: 50_000 },
-      { annualInterest: 200_000, annualPrincipal: 50_000 },
-      { annualInterest: 200_000, annualPrincipal: 50_000 },
+      { annualInterest: 1_000_000, annualPrincipal: 50_000 },
+      { annualInterest: 1_000_000, annualPrincipal: 50_000 },
+      { annualInterest: 1_000_000, annualPrincipal: 50_000 },
       { annualInterest: 0, annualPrincipal: 50_000 },
       { annualInterest: 0, annualPrincipal: 50_000 },
     ];
-    // Income is 9L
-    const verdict = computeRegimeVerdict(summaries, 900_000, 0, "self");
+    // Income is 30L, let-out property (FY 2026-27 slabs)
+    const verdict = computeRegimeVerdict(summaries, 3_000_000, 0, "let");
     // Year 1-3: Old regime is cheaper. Year 4: deductions are small (0 interest, only 50k principal), so New regime becomes cheaper.
     // Crossover year should be 4!
     expect(verdict.crossoverYear).toBe(4);

@@ -87,7 +87,7 @@ export function PrepaymentControls({ loan, entries, onAdd, onChange, onRemove }:
               />
             </div>
             <div className="slider-meta">
-              <span>Rs 0</span>
+              <span>₹0</span>
               <span>
                 {entry.type === "yearly" ? "every year from " : "at "}
                 <b>month {entry.monthIndex}</b> - {monthLabel(loan.startYYYYMM, entry.monthIndex)} (yr {yearOfMonth(entry.monthIndex)})

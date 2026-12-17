@@ -74,6 +74,7 @@ function load(): State {
           preEmiInterest: l.preEmiInterest ?? 0,
           ruleset: l.ruleset ?? "rbi",
           rateChanges: l.rateChanges ?? [],
+          biWeekly: false, // option removed: not how Indian home loans work
         }));
       }
       return parsed as State;
@@ -107,7 +108,7 @@ const TOOL_TABS: Record<RightTab, { title: string; detail: string }> = {
   },
   tax: {
     title: "Tax and budget",
-    detail: "Section 24/80C, prepayment goals, monthly budget, and foreclosure estimate.",
+    detail: "Section 22 (old 24(b)) / Section 123 (old 80C), prepayment goals, monthly budget, and foreclosure estimate.",
   },
   tools: {
     title: "Reference tools",
@@ -607,7 +608,7 @@ export function App() {
         Prepaying early saves the most because early EMIs are almost all interest. Figures use a reducing-balance,
         tenure-reduction model and match a standard Excel reducing balance sheet to the rupee.<br />
         Set your real outstanding balances, rates and start months in the loan cards.
-        Not financial advice; confirm current terms with your lender.
+        Not financial advice; confirm current terms with your lender. Rules checked: Dec 2026.
       </footer>
 
       {showScrollTop && (

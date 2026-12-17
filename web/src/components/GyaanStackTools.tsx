@@ -9,6 +9,7 @@ const RBI_RESET = "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12529
 const RBI_DOCS = "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12535";
 const RBI_RBC = "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140";
 const RBI_PREPAY = "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12878";
+const RBI_2014 = "https://website.rbi.org.in/web/rbi/-/notifications/levy-of-foreclosure-charges-pre-payment-penalty-on-floating-rate-term-loans-11646";
 const Src = ({ href, children }: { href: string; children: React.ReactNode }) => <a className="gs-src" href={href} target="_blank" rel="noopener">{children}</a>;
 
 // ---------- maths ----------
@@ -110,16 +111,9 @@ function Field({ label, value, onChange, step = "any", hint, suffix, money }: { 
 }
 
 function Share({ text }: { text: string }) {
-  const [msg, setMsg] = useState("");
-  const copy = () => {
-    const t = text + `\n\nCheck yours free: ${SITE}`;
-    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => setMsg("Copied. Paste it in your group.")).catch(() => window.prompt("Copy this:", t));
-  };
   return (
     <div className="gs-share">
-      <button type="button" className="gs-btn p" onClick={copy}>Copy result for WhatsApp</button>
-      <a className="gs-btn" href={`https://wa.me/?text=${encodeURIComponent(text + `\n\nCheck yours free: ${SITE}`)}`} target="_blank" rel="noopener">Share on WhatsApp</a>
-      <span className="gs-note">{msg}</span>
+      <a className="gs-btn p" href={`https://wa.me/?text=${encodeURIComponent(text + `\n\nCheck yours free: ${SITE}`)}`} target="_blank" rel="noopener">Share on WhatsApp</a>
     </div>
   );
 }
@@ -166,7 +160,7 @@ export function BankLetterDecoder() {
       <div className="gs-sec-h">
         <span className="gs-pill">Got the email from your bank?</span>
         <h2>Your rate went up. <span>Here is what each option costs.</span></h2>
-        <p>SBI, HDFC, ICICI and other banks send a letter with four choices after a repo rate change. If you don't reply in time, most banks pick the one that costs you the most.</p>
+        <p>SBI, HDFC, ICICI and other banks send a letter with four choices after a repo rate change. If you don't reply, banks usually extend your tenure (option a).</p>
         <p className="gs-srcline">The choices come from an <Src href={RBI_RESET}>RBI rule (circular dated 18 Aug 2023)</Src> on resetting floating rates on EMI loans: banks must tell you the new rate and let you pick a longer tenure, a higher EMI, a mix of both, or a part-payment.</p>
       </div>
       <div className="gs-card gs-form gs-form-4">
@@ -209,7 +203,7 @@ export function BankLetterDecoder() {
           { k: "a", t: "Longer tenure, same EMI", s: r.a, big: r.a.neg ? "Not possible" : r.a.months - r.base.months >= 1 ? `${ym(r.a.months - r.base.months)} longer` : "Same end date",
             l: r.a.neg ? [`Your EMI no longer covers the interest at ${newRate}%.`] : [`EMI stays ${inr(r.emi)}`, `Loan ends ${when(r.a.months)}`, extraTxt(r.a.interest - r.base.interest), ...retLines(r.ret.a)], def: true, rt: r.ret.a },
           { k: "b", t: "Part-payment, nothing else changes", s: r.b, big: `Pay ${short(r.lumpB)} once`,
-            l: [`EMI stays ${inr(r.emi)}`, `End date stays ${when(r.n)}`, `No prepayment fee on floating-rate loans from 1 Jan 2026 (ask your bank for older loans)`, ...retLines(r.ret.b, true)], rt: r.ret.b },
+            l: [`EMI stays ${inr(r.emi)}`, `End date stays ${when(r.n)}`, `No prepayment or foreclosure fee on floating-rate home loans to individuals (RBI rule since 2014, now in the 2025 Directions). Fixed-rate loans may have a fee: check your sanction letter.`, ...retLines(r.ret.b, true)], rt: r.ret.b },
           { k: "c", t: "Higher EMI, same end date", s: r.c, big: `+${inr(r.c.emiAfter - r.emi)} a month`,
             l: [`New EMI ${inr(r.c.emiAfter)}`, `Loan ends ${when(r.c.months)}`, extraTxt(r.c.interest - r.base.interest), ...retLines(r.ret.c)], rt: r.ret.c },
           { k: "d", t: "A bit of both", s: r.d, big: r.d.neg ? "Not possible" : `+${inr(r.mid - r.emi)} a month`,
@@ -344,7 +338,7 @@ export function ExtraPaymentPlanner() {
                 <li><b>Keep an emergency fund first</b> (6 months of expenses and EMIs).</li>
                 <li><b>After each prepayment, tell the bank in writing to reduce the tenure, not the EMI.</b> That saves the most interest.</li>
                 <li><b>Prepay when the money comes in,</b> not once a year. Ask your bank by which date a part-payment must reach to count for this month.</li>
-                <li><b>Check your bank's minimum part-payment</b> (often 1 to 3 EMIs). Floating-rate loans to individuals sanctioned or renewed from 1 Jan 2026 have no prepayment fee (<Src href={RBI_PREPAY}>RBI, 2 July 2025</Src>); ask your bank to confirm for older loans.</li>
+                <li><b>Check your bank's minimum part-payment</b> (often 1 to 3 EMIs). No prepayment or foreclosure fee on floating-rate home loans to individuals (RBI rule since <Src href={RBI_2014}>2014</Src>, now in the <Src href={RBI_PREPAY}>2025 Directions</Src>). Fixed-rate loans may have a fee: check your sanction letter.</li>
               </ol>
             </div>
           </div>
@@ -483,7 +477,7 @@ export function RateGapCheck() {
             <ol>
               <li><b>Write to your bank first.</b> Say: <i>"Please move my home loan to your current rate for new borrowers. Tell me the new rate, the spread and the fee in writing."</i></li>
               <li><b>If your loan is on MCLR or base rate, ask to move it to the repo-linked rate</b> (called RLLR or EBLR). These follow RBI rate changes faster. MCLR is the bank's own internal rate, so it changes slowly.</li>
-              <li><b>Show the other bank's offer.</b> Many banks match it to keep you. A balance transfer is worth it only when the saving is clearly bigger than the fees and the paperwork.</li>
+              <li><b>Show the other bank's offer.</b> Many banks match it to keep you. A balance transfer is worth it only when the saving is clearly bigger than the fees and the paperwork. If you got a PMAY interest subsidy, moving your loan can make you lose it — ask first. (<Src href="https://pmaymis.gov.in/PMAYMIS2_2024/interest-subsidy-scheme-ISS.html">PMAY</Src>)</li>
               <li><b>After the switch, keep the same EMI if you can.</b> The loan then closes earlier and you save even more.</li>
             </ol>
           </div>
@@ -564,7 +558,7 @@ export function PrepayOrInvest() {
             <ol>
               <li><b>Keep an emergency fund first.</b> Six months of expenses plus EMIs, in a savings account or FD. Money paid into the loan is hard to get back.</li>
               <li><b>If the gap is small, split it.</b> Prepay half and invest half. You get a sure saving and some growth.</li>
-              <li><b>Check the prepayment fee.</b> Under the <Src href={RBI_PREPAY}>RBI Pre-payment Charges on Loans Directions, 2025 (dated 2 July 2025)</Src>, banks cannot charge a prepayment fee on floating-rate loans to individuals (not for business) sanctioned or renewed from 1 January 2026. Ask your bank to confirm for older loans.</li>
+              <li><b>Check the prepayment fee.</b> No prepayment or foreclosure fee on floating-rate home loans to individuals (RBI rule since <Src href={RBI_2014}>2014</Src>, now in the <Src href={RBI_PREPAY}>2025 Directions</Src>). Fixed-rate loans may have a fee: check your sanction letter.</li>
               <li><b>Tell the bank to reduce the tenure, not the EMI,</b> when you prepay. That saves the most interest.</li>
             </ol>
           </div>
@@ -584,6 +578,7 @@ const CLOSE_STEPS = [
   "Make sure the bank removes its charge from CERSAI (the central register of property loans)",
   "If a mortgage was registered at the sub-registrar, get the release deed registered",
   "After 30 to 45 days, check your CIBIL report shows the loan as closed",
+  "CIBIL still shows the loan open after 30–45 days? Raise a dispute on the CIBIL site and write to the bank; escalate to RBI's complaint portal after 30 days",
   "Get a fresh encumbrance certificate showing no loan on the property",
 ];
 export function ClosureCheck() {
@@ -591,7 +586,11 @@ export function ClosureCheck() {
   const [closed, setClosed] = useState("");
   const [got, setGot] = useState("");
   const [lost, setLost] = useState(false);
-  const [done, setDone] = useState<boolean[]>(() => CLOSE_STEPS.map(() => false));
+  const [done, setDoneRaw] = useState<boolean[]>(() => {
+    try { const v = JSON.parse(localStorage.getItem("gs-closure-checklist") || "[]"); if (Array.isArray(v)) return CLOSE_STEPS.map((_, i) => !!v[i]); } catch { /* private mode */ }
+    return CLOSE_STEPS.map(() => false);
+  });
+  const setDone = (v: boolean[]) => { setDoneRaw(v); try { localStorage.setItem("gs-closure-checklist", JSON.stringify(v)); } catch { /* private mode */ } };
 
   const r = useMemo(() => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(closed)) return null;
@@ -610,7 +609,7 @@ export function ClosureCheck() {
         <span className="gs-pill">Closing your loan?</span>
         <h2>Get your papers back in 30 days, <span>or the bank pays you.</span></h2>
         <p>RBI rules say the bank must return your original property papers within 30 days of full repayment. If it is late, it must pay you ₹5,000 for every day of delay.</p>
-        <p className="gs-srcline">Source: <Src href={RBI_DOCS}>RBI rule (circular dated 13 Sep 2023)</Src>, now part of the <Src href={RBI_RBC}>RBI Commercial Banks – Responsible Business Conduct Directions, 2025 (28 Nov 2025)</Src>.</p>
+        <p className="gs-srcline">Source: <Src href={RBI_RBC}>RBI Commercial Banks – Responsible Business Conduct Directions, 2025 (28 Nov 2025)</Src>, which carry over the <Src href={RBI_DOCS}>13 Sep 2023 circular</Src>.</p>
       </div>
       <div className="gs-card gs-form">
         <label className="gs-field"><span>Loan fully repaid on (or closing on)</span><div className="gs-in"><input type="date" value={closed} onChange={(e) => setClosed(e.target.value)} /></div></label>
@@ -645,7 +644,7 @@ export function ClosureCheck() {
         <div className="gs-card gs-do">
           <h3>If the bank is late</h3>
           <ol>
-            <li><b>Complain to the bank in writing</b> (email or its grievance portal). Mention the <Src href={RBI_DOCS}>RBI circular on release of property documents dated 13 September 2023</Src> (now in the RBI Responsible Business Conduct Directions, 2025), and ask for the ₹5,000 a day.</li>
+            <li><b>Complain to the bank in writing</b> (email or its grievance portal). Mention the <Src href={RBI_RBC}>RBI Responsible Business Conduct Directions, 2025</Src> (the rule on returning property papers, first issued on 13 Sep 2023), and ask for the ₹5,000 a day.</li>
             <li><b>Wait 30 days.</b> If there is no reply, or you are not happy with it, file a free complaint with the RBI Ombudsman at <i>cms.rbi.org.in</i>.</li>
             <li><b>You choose where to collect the papers:</b> the branch where the loan was taken or the office where the papers are kept.</li>
             <li><b>If the papers were lost,</b> the bank must help you get certified copies and pay the cost. It gets 30 more days for this.</li>

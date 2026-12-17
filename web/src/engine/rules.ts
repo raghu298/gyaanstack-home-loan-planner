@@ -64,8 +64,10 @@ export function validatePrepayment(ctx: RuleContext): RuleVerdict {
   return { ok: true, message: "Within HDFC rules · no penalty" };
 }
 
+export const RULES_LAST_CHECKED = "June 2026";
+
 export const HDFC_RULES: { rule: string; detail: string }[] = [
-  { rule: "Prepayment penalty", detail: "NONE on floating-rate loans — RBI ban from 1 Jan 2026, any amount or source." },
+  { rule: "Prepayment penalty", detail: "No prepayment or foreclosure fee on floating-rate home loans to individuals (RBI rule since 2014, now in the 2025 Directions). Fixed-rate loans may have a fee: check your sanction letter." },
   { rule: "Frequency", detail: "Once per calendar month (up to 12× a year)." },
   { rule: "Minimum", detail: "₹5,000 or 1 EMI — whichever is higher." },
   { rule: "Maximum", detail: "₹50 lakh/month or 75% of year-opening principal — whichever is lower." },

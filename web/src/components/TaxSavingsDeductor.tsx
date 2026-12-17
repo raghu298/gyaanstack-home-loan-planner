@@ -1,7 +1,7 @@
 /**
  * TaxSavingsDeductor — Full UI Panel
  * ====================================
- * Tax Savings Deductor (Sec 24b / 80C)
+ * Tax Savings Deductor (Section 22 (old 24(b)) / Section 123 (old 80C))
  * - Old vs New Tax Regime comparison
  * - Per-year deduction breakdown table
  * - Post-tax effective interest rate
@@ -84,7 +84,7 @@ export function TaxSavingsDeductor({ results }: Props) {
     yearlyMerged.length === 0
       ? "There is no repayment schedule yet. Enter a loan amount, rate and tenure to see tax savings."
       : totalInterestAll <= 0
-        ? "This loan has no interest (0% rate), so Section 24(b) gives no deduction. Only principal can count under 80C."
+        ? "This loan has no interest (0% rate), so Section 22 (old 24(b)) gives no deduction. Only principal can count under Section 123 (old 80C)."
         : avgPreTaxRate > 20
           ? "A home loan rate above 20% is very unusual. Please check the rate; the tax figures below assume it is correct."
           : null;
@@ -321,7 +321,7 @@ export function TaxSavingsDeductor({ results }: Props) {
       {/* ── Panel header ── */}
       <div className="panel-title">
         <span className="num">Tax planning</span>
-        Home Loan Tax Deductor (Sec 24b / 80C)
+        Home Loan Tax Deductor (Section 22 (old 24(b)) / Section 123 (old 80C))
       </div>
 
       {/* ── Regime Toggle ── */}
@@ -344,8 +344,8 @@ export function TaxSavingsDeductor({ results }: Props) {
         </div>
         <span style={{ fontSize: "0.68rem", color: "var(--ink-faint)", fontStyle: "italic" }}>
           {regime === "old"
-            ? "Sec 24b + 80C deductions apply"
-            : "FY 2024-25: No home loan deductions"}
+            ? "Section 22 (old 24(b)) + Section 123 (old 80C) deductions apply"
+            : "FY 2026-27: No home loan deductions"}
         </span>
       </div>
 
@@ -370,7 +370,7 @@ export function TaxSavingsDeductor({ results }: Props) {
 
         {regime === "old" && (
           <div>
-            <label className="tax-label" htmlFor="tax-other80c-input">Other 80C Investments (₹)</label>
+            <label className="tax-label" htmlFor="tax-other80c-input">Other Section 123 (old 80C) investments (₹)</label>
             <input
               id="tax-other80c-input"
               className="tax-number-input"
@@ -383,7 +383,7 @@ export function TaxSavingsDeductor({ results }: Props) {
               onChange={(e) => setOtherSection80C(Math.min(150_000, Math.max(0, Number(e.target.value))))}
             />
             <div style={{ fontSize: "0.62rem", color: "var(--ink-faint)", marginTop: "3px" }}>
-              PF / ELSS / LIC — 80C room left: {formatCompactINR(principalRoomLeft)}
+              PF / ELSS / LIC — Section 123 room left: {formatCompactINR(principalRoomLeft)}
             </div>
           </div>
         )}
@@ -399,8 +399,8 @@ export function TaxSavingsDeductor({ results }: Props) {
               value={propType}
               onChange={(e) => setPropType(e.target.value as "self" | "let")}
             >
-              <option value="self">Self-Occupied — Sec 24b {interestCapLabel}</option>
-              <option value="let">Let-Out — No Sec 24b Cap</option>
+              <option value="self">Self-Occupied — Section 22 (old 24(b)) {interestCapLabel}</option>
+              <option value="let">Let-Out — No Section 22 (old 24(b)) cap</option>
             </select>
           </div>
           <div>
@@ -440,7 +440,7 @@ export function TaxSavingsDeductor({ results }: Props) {
               Recommend: Old Tax Regime
             </div>
             <div className="tax-verdict-description">
-              Based on your home loan interest deductions (Sec 24b) and principal repayments (Sec 80C), the <strong>Old Tax Regime saves you more money</strong>.
+              Based on your home loan interest deductions (Section 22 (old 24(b))) and principal repayments (Section 123 (old 80C)), the <strong>Old Tax Regime saves you more money</strong>.
               {verdict.crossoverYear ? (
                 <span>
                   {" "}Interest paid declines over time. In <strong>Year {verdict.crossoverYear}</strong>, interest deductions fall enough that the <strong>New Regime becomes cheaper</strong>. Plan to switch your tax selection then.
@@ -466,7 +466,7 @@ export function TaxSavingsDeductor({ results }: Props) {
               Recommend: New Tax Regime
             </div>
             <div className="tax-verdict-description">
-              Due to lower tax brackets, the <strong>New Tax Regime is cheaper</strong>. The tax bracket savings exceed the home loan interest and Section 80C deductions you would get under the Old Regime.
+              Due to lower tax brackets, the <strong>New Tax Regime is cheaper</strong>. The tax bracket savings exceed the home loan interest and Section 123 (old 80C) deductions you would get under the Old Regime.
             </div>
             <div className="tax-verdict-breakdown">
               <div className="tax-verdict-col">
@@ -496,12 +496,12 @@ export function TaxSavingsDeductor({ results }: Props) {
         <div className="new-regime-notice">
           <strong>No home loan deductions under New Tax Regime.</strong>
           <br />
-          Sections 24b and 80C are <strong>not available</strong> under the New Tax Regime (FY 2024-25). Your tax bill is calculated purely on gross income.
+          Home loan interest (Section 22 (old 24(b)), Income-tax Act, 2025) and principal (Section 123 (old 80C)) are <strong>not available</strong> for a home you live in under the New Tax Regime (FY 2026-27, the default). Your tax bill is calculated purely on gross income.
           {oldCounterfactual > 0 && (
             <div className="regime-switch-nudge" style={{ marginTop: "10px" }}>
               If you switched to the <strong>Old Tax Regime</strong>, you would save an estimated{" "}
               <strong style={{ color: "var(--emerald)" }}>{formatINR(oldCounterfactual)}</strong>{" "}
-              in lifetime taxes via Sec 24b + 80C home loan deductions.
+              in lifetime taxes via Section 22 (old 24(b)) + Section 123 (old 80C) home loan deductions.
             </div>
           )}
         </div>
@@ -516,21 +516,21 @@ export function TaxSavingsDeductor({ results }: Props) {
                 {formatCompactINR(taxResult.totalInterestPaid)}
               </div>
               <div className="tax-tile-label">Total Interest Paid</div>
-              <div className="tax-tile-sub">Lifetime (24b deductible)</div>
+              <div className="tax-tile-sub">Lifetime (Section 22 deductible)</div>
             </div>
             <div className="tax-tile">
               <div className="tax-tile-val" style={{ color: "var(--ink)" }}>
                 {formatCompactINR(taxResult.totalPrincipalRepaid)}
               </div>
               <div className="tax-tile-label">Total Principal Repaid</div>
-              <div className="tax-tile-sub">Lifetime (80C deductible)</div>
+              <div className="tax-tile-sub">Lifetime (Section 123 deductible)</div>
             </div>
             <div className="tax-tile">
               <div className="tax-tile-val" style={{ color: "var(--emerald)" }}>
                 {formatCompactINR(taxResult.totalTaxSaved)}
               </div>
               <div className="tax-tile-label">Estimated Tax Saved</div>
-              <div className="tax-tile-sub">Sec 24b + 80C combined</div>
+              <div className="tax-tile-sub">Section 22 (old 24(b)) + Section 123 (old 80C) combined</div>
             </div>
           </div>
 
@@ -561,7 +561,7 @@ export function TaxSavingsDeductor({ results }: Props) {
               paddingTop: "7px",
             }}>
               <span style={{ color: "var(--ink-soft)" }}>
-                80C room remaining after other investments
+                Section 123 room remaining after other investments
               </span>
               <strong>{formatCompactINR(principalRoomLeft)}</strong>
             </div>
@@ -586,9 +586,9 @@ export function TaxSavingsDeductor({ results }: Props) {
                     <tr>
                       <th>Year</th>
                       <th>Interest</th>
-                      <th>24b Deductible</th>
+                      <th>Section 22 deductible</th>
                       <th>Principal</th>
-                      <th>80C Deductible</th>
+                      <th>Section 123 deductible</th>
                       <th>Tax Saved</th>
                     </tr>
                   </thead>
@@ -674,7 +674,7 @@ export function TaxSavingsDeductor({ results }: Props) {
       }}>
         <strong>Note:</strong> Estimates based on standard slabs for individuals under 60. Surcharge (10%–37%)
         and 4% Health &amp; Education Cess applied. Section 87A rebate applied where eligible.
-        Section 80C ₹1.5L cap is shared across all investments. Always consult a CA for tax filing decisions.
+        Section 123 (old 80C) ₹1.5L cap is shared across all investments. Always consult a CA for tax filing decisions.
       </div>
     </div>
   );

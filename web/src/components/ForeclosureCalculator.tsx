@@ -105,7 +105,7 @@ export function ForeclosureCalculator({ results }: Props) {
       </div>
 
       <div style={{ fontSize: "0.68rem", color: "var(--ink-faint)", marginTop: "8px", lineHeight: "1.3" }}>
-        RBI note: Scheduled commercial banks generally cannot charge foreclosure penalties on individual floating-rate home loans. Check fixed-rate and NBFC terms separately.
+        RBI note: No prepayment or foreclosure fee on floating-rate home loans to individuals (RBI rule since 2014, now in the 2025 Directions). Fixed-rate loans may have a fee: check your sanction letter.
       </div>
     </div>
   );

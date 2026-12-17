@@ -21,7 +21,7 @@ export function SharePlanButton({ results }: Props) {
       `Home loan prepayment plan`,
       ``,
       `Tracking ${loanCount} loan${loanCount > 1 ? "s" : ""}:`,
-      ...results.map((r) => `  - ${r.loan.name}: Rs ${Math.round(r.loan.outstanding / 100_000)}L @ ${r.loan.ratePct}% for ${r.loan.tenureMonths} months`),
+      ...results.map((r) => `  - ${r.loan.name}: ₹${Math.round(r.loan.outstanding / 100_000)}L @ ${r.loan.ratePct}% for ${r.loan.tenureMonths} months`),
       ``,
       `Projected effect with prepayments:`,
       `  - ${formatINR(Math.round(totalInterestSaved))} in interest saved`,

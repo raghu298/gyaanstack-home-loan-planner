@@ -87,7 +87,7 @@ describe("App smoke", () => {
     render(<App />);
     const riskTabButton = screen.getByText(/Risk checks/i);
     fireEvent.click(riskTabButton);
-    const panel = screen.getByText(/rules this model enforces/i);
+    const panel = screen.getByText(/rules this model uses/i);
     expect(within(panel.closest(".panel") as HTMLElement).getByText(/Prepayment penalty/i)).toBeTruthy();
   });
 
@@ -101,8 +101,8 @@ describe("App smoke", () => {
   it("renders the windfall split allocation recommendation", () => {
     seedTwoLoans();
     render(<App />);
-    expect(screen.getAllByText(/Recommended windfall allocation/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Projected interest saved/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Best way to divide it/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Interest you save/i).length).toBeGreaterThan(0);
   });
 
   it("renders ruleset selectors and prepayment strategy select dropdowns", () => {

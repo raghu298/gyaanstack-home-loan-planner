@@ -7,23 +7,7 @@ interface MarketingLandingPageProps {
   onGoToPlanner: () => void;
 }
 
-const WORKFLOW = [
-  { label: "Enter loans", detail: "Add balances, rates, tenures, start month, and lender rules." },
-  { label: "Add payments", detail: "Test one-time, recurring, step-up, or extra EMI plans." },
-  { label: "Compare outcome", detail: "Review saved interest, payoff date, and monthly schedule." },
-  { label: "Save or export", detail: "Download CSV/JSON or save a snapshot for later follow-up." },
-];
 
-const CHECKS = [
-  "Rate shock and balance-transfer break-even",
-  "Section 24 and 80C tax deduction estimates",
-  "Rent vs buy, stamp duty, and eligibility calculators",
-  "Bank rate-change letter decoded: options (a) to (d)",
-  "Under-construction tenure reset check",
-  "Lower rate at your own bank vs balance transfer",
-  "Prepay or invest, after tax (old and new regime)",
-  "Loan closure checklist and ₹5,000-a-day delay check",
-];
 
 export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProps) {
   const [principal, setPrincipal] = useState(5_000_000);
@@ -71,7 +55,6 @@ export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProp
       <main>
         <section className="gs-hero" aria-labelledby="workspace-title">
           <div>
-            <div className="gs-pills"><span className="dark">Free · no signup</span><span>Made for Indian home loans</span><span>Nothing leaves your browser</span></div>
             <h1 id="workspace-title">Home loan rate went up? <span>Know exactly what to do.</span></h1>
             <p className="gs-lead">Decode your bank's rate-change letter, decide between a higher EMI and a longer loan, plan prepayments, and avoid the under-construction tenure trap. SBI, HDFC, ICICI, Axis, LIC HFL and more.</p>
             <div className="gs-btns">
@@ -83,12 +66,6 @@ export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProp
               <a href="#invest">Prepay or invest?</a>
               <a href="#construction">Under-construction flat</a>
               <a href="#closure">Closing the loan</a>
-            </div>
-            <div className="gs-nums">
-              <div><b>4</b><span>options in your bank's letter, costed</span></div>
-              <div><b>5</b><span>bank rule sets (SBI, HDFC, ICICI, LIC, Axis)</span></div>
-              <div><b>24(b)</b><span>and 80C tax saving</span></div>
-              <div><b>0</b><span>data sent anywhere</span></div>
             </div>
           </div>
           <div className="gs-mock" aria-hidden="true">
@@ -103,7 +80,6 @@ export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProp
                 <li><b>d</b><span>A bit of both</span><em>+₹803/mo</em></li>
               </ul>
             </div>
-            <div className="gs-mock-badge">Saves <b>₹4.35 L</b></div>
           </div>
         </section>
 
@@ -229,35 +205,7 @@ export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProp
           </div>
         </section>
 
-        <section className="product-section workflow-strip" aria-labelledby="workflow-title">
-          <div>
-            <span className="product-eyebrow">Workflow</span>
-            <h2 id="workflow-title">A short path from inputs to an exportable plan.</h2>
-          </div>
-          <div className="workflow-cards">
-            {WORKFLOW.map((item, index) => (
-              <article key={item.label}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <h3>{item.label}</h3>
-                <p>{item.detail}</p>
-              </article>
-            ))}
-          </div>
-        </section>
 
-        <section className="product-section check-grid" aria-labelledby="checks-title">
-          <div>
-            <span className="product-eyebrow">Coverage</span>
-            <h2 id="checks-title">Built for practical loan decisions.</h2>
-            <p>
-              Use the full planner when the quick model is not enough. It supports multiple loans,
-              prepayment rules, payoff schedules, CSV export, and saved plan records.
-            </p>
-          </div>
-          <ul>
-            {CHECKS.map((check) => <li key={check}>{check}</li>)}
-          </ul>
-        </section>
 
         <section className="product-section privacy-panel" aria-labelledby="privacy-title">
           <div>
@@ -271,9 +219,8 @@ export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProp
         </section>
       </main>
       <footer className="gs-footer">
-        <div><a className="gs-logo" href="https://gyaanstack.com/?utm_source=home-loan">GyaanStack<i>.</i></a><p>Learn GenAI, practise, and plan your money with free tools.</p></div>
-        <nav><a href="https://blog.gyaanstack.com/tools/?utm_source=home-loan">All free tools</a><a href="https://blog.gyaanstack.com/ctc-calculator/?utm_source=home-loan">CTC calculator</a><a href="https://blog.gyaanstack.com/offer-compare/?utm_source=home-loan">Offer compare</a></nav>
-        <p className="gs-disc">Estimates only, not financial advice. Your bank's statement is final.</p>
+        <p><a href="https://blog.gyaanstack.com/tools/?utm_source=home-loan">GyaanStack · Free tools</a></p>
+        <p className="gs-disc">Estimates only, not financial advice. Your bank's statement is final. Rules checked: Dec 2026.</p>
       </footer>
     </div>
   );

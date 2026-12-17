@@ -1999,7 +1999,7 @@ body.dark .gs-in input[type=date] { color-scheme: dark; }
 .gs-sub { display: block; font-size: 14px; font-weight: 500; color: var(--gs-muted); margin-top: 4px; letter-spacing: 0; }
 .gs-tags { flex-wrap: wrap; }
 .gs-srcline { font-size: 13.5px !important; color: var(--gs-muted); margin-top: 8px; }
-.gs-src { color: var(--gs-teal); text-decoration: underline; text-underline-offset: 2px; }
+.gs-src { color: var(--gs-teal); text-decoration: underline; text-underline-offset: 2px; padding: 11px 0; }
 body.dark .gs-src { color: #5eead4; }
 /* top bar: full width, inner row lines up with the page column */
 .product-page { --gs-pp: clamp(16px, 3vw, 32px); }

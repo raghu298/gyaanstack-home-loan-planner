@@ -267,7 +267,7 @@ export function BalanceTransferAdvisor({ results }: Props) {
       </div>
 
       <div style={{ fontSize: "0.68rem", color: "var(--ink-faint)", marginTop: "14px", lineHeight: "1.4", borderTop: "1px solid var(--line-strong)", paddingTop: "8px" }}>
-        RBI note: From 1 Jan 2026, banks cannot charge a prepayment fee on floating-rate loans to individuals (not for business), under the RBI Pre-payment Charges on Loans Directions, 2025. Ask your bank to confirm for older loans.
+        RBI note: No prepayment or foreclosure fee on floating-rate home loans to individuals (RBI rule since 2014, now in the 2025 Directions). Fixed-rate loans may have a fee: check your sanction letter. If you got a PMAY interest subsidy, moving your loan can make you lose it — ask first.
       </div>
     </div>
   );

@@ -25,7 +25,7 @@
  *
  * Supports:
  *   - Old Tax Regime (slabs: 0/5/20/30%) with Sec 24b + 80C
- *   - New Tax Regime FY 2024-25 (slabs: 0/5/10/15/20/30%) — NO deductions (24b/80C not applicable)
+ *   - New Tax Regime FY 2026-27 (slabs: 0/5/10/15/20/25/30%) — NO deductions (24b/80C not applicable)
  *   - Surcharge tiers (10%/15%/25%/37% on tax above ₹50L / ₹1Cr / ₹2Cr / ₹5Cr)
  *   - 4% Health & Education Cess on (tax + surcharge)
  *
@@ -61,22 +61,24 @@ const OLD_SLABS = [
   { upTo: Infinity,  rate: 0.30 },
 ];
 
-/** NEW REGIME default slabs FY 2024-25 */
+/** NEW REGIME default slabs FY 2025-26 / FY 2026-27 */
 const NEW_SLABS = [
-  { upTo: 300_000,   rate: 0.00 },
-  { upTo: 600_000,   rate: 0.05 },
-  { upTo: 900_000,   rate: 0.10 },
-  { upTo: 1_200_000, rate: 0.15 },
-  { upTo: 1_500_000, rate: 0.20 },
+  { upTo: 400_000,   rate: 0.00 },
+  { upTo: 800_000,   rate: 0.05 },
+  { upTo: 1_200_000, rate: 0.10 },
+  { upTo: 1_600_000, rate: 0.15 },
+  { upTo: 2_000_000, rate: 0.20 },
+  { upTo: 2_400_000, rate: 0.25 },
   { upTo: Infinity,  rate: 0.30 },
 ];
 
 const OLD_BASIC_EXEMPTION = 250_000;
-const NEW_BASIC_EXEMPTION = 300_000;
+const NEW_BASIC_EXEMPTION = 400_000;
 /** Old regime Section 87A rebate: if income ≤ 5L, tax = 0 */
 const OLD_87A_LIMIT = 500_000;
-/** New regime Section 87A rebate FY 2024-25: if income ≤ 7L, tax = 0 */
-const NEW_87A_LIMIT = 700_000;
+/** New regime rebate FY 2026-27: if taxable income ≤ 12L, tax = 0 */
+const NEW_87A_LIMIT = 1_200_000;
+const NEW_STD_DEDUCTION = 75_000;
 
 /** Compute surcharge rate based on income */
 function surchargeRate(income: number): number {
@@ -325,7 +327,7 @@ export function computeRegimeVerdict(
   const remaining80C = Math.max(0, 150_000 - otherSection80C);
 
   // Compute New Regime tax (constant each year since income is constant)
-  const netTaxableNew = Math.max(0, income - stdDeduction);
+  const netTaxableNew = Math.max(0, income - (income > 0 ? NEW_STD_DEDUCTION : 0));
   const taxNewPerYear = totalTax(netTaxableNew, NEW_SLABS, NEW_87A_LIMIT);
 
   let totalTaxOld = 0;

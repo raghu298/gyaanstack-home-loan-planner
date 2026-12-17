@@ -2,9 +2,10 @@ import { useState, useMemo } from "react";
 import { formatINR } from "../engine/format";
 
 const STATES: Record<string, { stampPct: number; regPct: number; gstPct: number }> = {
-  "Maharashtra":    { stampPct: 5.0, regPct: 1.0, gstPct: 5.0 },
+  "Maharashtra (urban, incl. 1% cess)": { stampPct: 6.0, regPct: 1.0, gstPct: 5.0 },
   "Karnataka":      { stampPct: 5.6, regPct: 1.0, gstPct: 5.0 },
-  "Delhi":          { stampPct: 4.0, regPct: 1.0, gstPct: 5.0 },
+  "Delhi (men)":    { stampPct: 6.0, regPct: 1.0, gstPct: 5.0 },
+  "Delhi (women)":  { stampPct: 4.0, regPct: 1.0, gstPct: 5.0 },
   "Tamil Nadu":     { stampPct: 7.0, regPct: 1.0, gstPct: 5.0 },
   "Gujarat":        { stampPct: 4.9, regPct: 1.0, gstPct: 5.0 },
   "Rajasthan":      { stampPct: 5.0, regPct: 1.0, gstPct: 5.0 },
@@ -16,7 +17,7 @@ const STATES: Record<string, { stampPct: number; regPct: number; gstPct: number 
 
 export function StampDutyCalculator() {
   const [propertyValue, setPropertyValue] = useState(5_000_000);
-  const [state, setState] = useState("Maharashtra");
+  const [state, setState] = useState("Maharashtra (urban, incl. 1% cess)");
   const [isUnderConstruction, setIsUnderConstruction] = useState(false);
 
   const { stampPct, regPct, gstPct } = STATES[state] ?? { stampPct: 5.0, regPct: 1.0, gstPct: 5.0 };
@@ -93,7 +94,7 @@ export function StampDutyCalculator() {
       </div>
 
       <div style={{ fontSize: "0.68rem", color: "var(--ink-faint)", marginTop: "8px", lineHeight: "1.3" }}>
-        Stamp duty rates change periodically. Some states offer concessions for women buyers. Verify current rates with the local sub-registrar office before closing.
+        Approx rates: check your state's current rate. Many states charge women buyers less. Confirm with the sub-registrar office before you pay.
       </div>
     </div>
   );

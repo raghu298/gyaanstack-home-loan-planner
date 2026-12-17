@@ -1,3 +1,4 @@
+import { RULES_LAST_CHECKED } from "../engine/rules";
 import { useState } from "react";
 import type { Loan, LoanResult, LenderRuleset } from "../engine/planning";
 import { formatINR } from "../engine/format";
@@ -181,12 +182,13 @@ export function LoanCard({ loan, emi, delay, onChange, onDelete, result }: Props
             <option value="custom">Custom Limits</option>
             <option value="none">No Validation</option>
           </select>
+          {loan.ruleset === "hdfc" && <small style={{ display: "block", fontSize: "0.7rem", color: "var(--ink-soft)", marginTop: "4px" }}>Last checked: {RULES_LAST_CHECKED}. Confirm with your bank.</small>}
         </div>
       </div>
 
       {loan.ruleset === "custom" && (
         <NumericInput
-          label="Custom Min Prepayment (Rs)"
+          label="Custom Min Prepayment (₹)"
           value={loan.customMinPrepay || 0}
           onChange={(val) => onChange({ customMinPrepay: val })}
         />
@@ -276,16 +278,6 @@ export function LoanCard({ loan, emi, delay, onChange, onDelete, result }: Props
             style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "var(--emerald)" }}
           />
           <span>Pay 1 extra EMI every year (13th EMI)</span>
-        </label>
-
-        <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.82rem", color: "var(--ink)", cursor: "pointer", marginBottom: "12px" }}>
-          <input
-            type="checkbox"
-            checked={!!loan.biWeekly}
-            onChange={(e) => onChange({ biWeekly: e.target.checked })}
-            style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "var(--emerald)" }}
-          />
-          <span>Use Bi-Weekly payments (13 EMIs/yr equivalent)</span>
         </label>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
@@ -671,7 +663,7 @@ function BalloonPaymentForm({ maxYears, onAdd }: { maxYears: number; onAdd: (y: 
         />
       </div>
       <div>
-        <label style={{ fontSize: "0.6rem", color: "var(--ink-soft)", display: "block", marginBottom: "3px" }}>Amount (Rs)</label>
+        <label style={{ fontSize: "0.6rem", color: "var(--ink-soft)", display: "block", marginBottom: "3px" }}>Amount (₹)</label>
         <input
           aria-label="Balloon payment amount"
           type="number"

@@ -53,7 +53,7 @@ export function LettersToEditor({ results }: Props) {
       a = `A moratorium pauses payment; it usually does not waive interest. During the pause, interest continues to accrue on the outstanding balance. If unpaid interest is capitalized, the principal increases and the tenure can extend. Use the moratorium fields only for genuine cash-flow stress testing.`;
     } else if (type === "shock") {
       q = "How do I prepare for base-rate hikes on a floating-rate loan?";
-      a = `A 1.5% rate increase on the current Rs ${(activeLoan.outstanding / 100000).toFixed(1)} lakh balance can increase tenure or EMI pressure. As a planning buffer, keep at least three EMIs (${formatINR(emi * 3)}) available and test the effect of an annual extra EMI or step-up payment.`;
+      a = `A 1.5% rate increase on the current ₹${(activeLoan.outstanding / 100000).toFixed(1)} lakh balance can increase tenure or EMI pressure. As a planning buffer, keep at least three EMIs (${formatINR(emi * 3)}) available and test the effect of an annual extra EMI or step-up payment.`;
     } else if (type === "reducing") {
       q = "What is the difference between Monthly Reducing and Daily Reducing interest?";
       a = `Monthly reducing loans calculate interest on the monthly opening balance. Daily reducing loans calculate interest on each day's outstanding balance. If a prepayment is made mid-month, a daily reducing method reflects the lower balance sooner.`;
@@ -74,7 +74,7 @@ export function LettersToEditor({ results }: Props) {
     } else if (lower.includes("moratorium") || lower.includes("pause") || lower.includes("holiday")) {
       reply = `Interest during a moratorium can continue to accrue and may be capitalized. Treat it as an emergency liquidity tool, not a cost-saving method.`;
     } else if (lower.includes("tax") || lower.includes("24") || lower.includes("80c") || lower.includes("regime")) {
-      reply = `Under the old regime, home loan interest can qualify under Section 24 and principal can qualify under Section 80C, subject to limits and eligibility. Use the tax panel to estimate the post-tax effect for your income inputs.`;
+      reply = `Under the old regime, home loan interest can qualify under Section 22 (old 24(b)) and principal under Section 123 (old 80C), subject to limits and eligibility. Use the tax panel to estimate the post-tax effect for your income inputs.`;
     } else if (lower.includes("sbi") || lower.includes("hdfc") || lower.includes("maxgain") || lower.includes("daily")) {
       reply = `Daily reducing interest uses daily closing balances. Frequent payments can reflect sooner than in a monthly reducing method, depending on lender processing rules.`;
     } else if (lower.includes("prepay") || lower.includes("extra") || lower.includes("lump")) {

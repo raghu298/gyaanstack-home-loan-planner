@@ -1,9 +1,9 @@
-import { HDFC_RULES } from "../engine/rules";
+import { HDFC_RULES, RULES_LAST_CHECKED } from "../engine/rules";
 
 export function RulesPanel() {
   return (
     <div className="panel s6">
-      <div className="panel-title"><span className="num">06 / The fine print</span> HDFC rules this model enforces</div>
+      <div className="panel-title"><span className="num">06 / The fine print</span> HDFC rules this model uses</div>
       <ul className="rules-list">
         {HDFC_RULES.map((r) => (
           <li key={r.rule}>
@@ -13,7 +13,7 @@ export function RulesPanel() {
         ))}
       </ul>
       <p style={{ fontSize: "0.72rem", color: "var(--ink-faint)", marginTop: 12, lineHeight: 1.6 }}>
-        Verified June 2026 from HDFC's home-loan FAQ and the RBI directive effective 1 Jan 2026.
+        Last checked: {RULES_LAST_CHECKED}, from HDFC's home-loan FAQ and RBI rules. Banks change these: confirm with your bank.
         The "maximum" check uses the prepayment-month balance as a proxy for year-opening principal.
       </p>
     </div>

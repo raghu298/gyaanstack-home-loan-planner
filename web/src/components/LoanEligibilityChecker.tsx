@@ -136,6 +136,7 @@ export function LoanEligibilityChecker() {
             <span style={{ color: ltvOk ? "var(--emerald)" : "var(--gs-amber)" }}>{ltvOk ? `Within the ${loanType === "home" ? "RBI " : ""}loan-to-value limit (${ltvPct}% of property value)` : `Capped at ${ltvPct}% of property value (${loanType === "home" ? "RBI " : ""}loan-to-value limit): ${formatINR(maxLoanByLTV)}. Down payment needed: ${formatINR(propertyValue - maxLoanByLTV)}`}</span>
           )}
         </div>
+        {loanType === "home" && <div style={{ fontSize: "0.72rem", color: "var(--ink-soft)", marginTop: "6px" }}>Limits: up to ₹30 L 90%, ₹30–75 L 80%, above ₹75 L 75%. Sources: <a className="gs-src" href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156" target="_blank" rel="noopener">RBI Credit Facilities Directions, 2025</a>, <a className="gs-src" href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=10995" target="_blank" rel="noopener">2017 circular</a></div>}
       </div>
 
       <div style={{ fontSize: "0.68rem", color: "var(--ink-faint)", marginTop: "8px", lineHeight: "1.3" }}>

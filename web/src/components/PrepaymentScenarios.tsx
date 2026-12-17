@@ -113,7 +113,7 @@ export function PrepaymentScenarios({ results }: Props) {
       </div>
 
       <div style={{ fontSize: "0.68rem", color: "var(--ink-faint)", marginTop: "8px", lineHeight: "1.3" }}>
-        Even Rs 2,000 extra per month consistently applied from Month 1 can reduce interest over a 15 to 20 year tenure.
+        Even ₹2,000 extra per month consistently applied from Month 1 can reduce interest over a 15 to 20 year tenure.
       </div>
     </div>
   );
