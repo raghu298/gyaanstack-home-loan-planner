@@ -42,7 +42,9 @@ export const round2 = (x: number) => Math.round(x * 100) / 100;
 
 /** Standard EMI, rounded UP to whole rupees (as Indian banks do). */
 export function monthlyEmi(principal: number, annualRatePct: number, months: number): number {
-  const r = annualRatePct / 100 / 12;
+  if (!(principal > 0)) return 0;
+  if (!(months >= 1)) return Math.ceil(principal); // no tenure left: the whole balance is due now
+  const r = (Number.isFinite(annualRatePct) ? Math.max(0, annualRatePct) : 0) / 100 / 12;
   if (r === 0) return Math.ceil(principal / months);
   const factor = Math.pow(1 + r, months);
   return Math.ceil((principal * r * factor) / (factor - 1));

@@ -59,8 +59,8 @@ export function InflationAdjustedView({ results }: Props) {
           <span style={{ color: "var(--emerald)", fontWeight: "700" }}>{formatINR(Math.round(realTotalPaid))}</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem", borderTop: "1px dashed var(--line-strong)", paddingTop: "7px" }}>
-          <span>Inflation Erosion Benefit:</span>
-          <span style={{ color: "var(--emerald)", fontWeight: "700" }}>-{formatINR(Math.round(inflationBenefit))}</span>
+          <span>Inflation makes it feel lighter by:</span>
+          <span style={{ color: "var(--emerald)", fontWeight: "700" }}>{formatINR(Math.max(0, Math.round(inflationBenefit)))}</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem" }}>
           <span>Real Interest Burden:</span>

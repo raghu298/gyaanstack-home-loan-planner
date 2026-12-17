@@ -21,7 +21,7 @@ export function PrepaymentScenarios({ results }: Props) {
   if (results.length === 0) return null;
 
   const result = results.find((r) => r.loan.id === selectedLoanId) ?? results[0];
-  const { loan, plan } = result;
+  const { loan } = result;
 
   const scenarios = useMemo((): ScenarioResult[] => {
     const r = loan.ratePct / 100 / 12;
@@ -29,31 +29,33 @@ export function PrepaymentScenarios({ results }: Props) {
     const principal = loan.outstanding;
     const tenure = loan.tenureMonths;
 
+    // plain reducing-balance run with a fixed extra each month (no other prepayments)
     const simulate = (extraPerMonth: number) => {
       let balance = principal;
       let totalInterest = 0;
       let months = 0;
-      while (balance > 0 && months < 600) {
+      const ok = principal > 0 && tenure > 0 && Number.isFinite(baseEmi) && baseEmi > principal * r;
+      while (ok && balance > 0.5 && months < 1200) {
         const interest = balance * r;
-        const principalPaid = baseEmi - interest;
-        balance -= principalPaid + extraPerMonth;
+        balance -= Math.min(baseEmi + extraPerMonth, balance + interest) - interest;
         totalInterest += interest;
         months++;
-        if (balance <= 0) break;
       }
-      return {
-        interestSaved: Math.max(0, plan.totalInterest - totalInterest),
-        monthsSaved: Math.max(0, plan.monthsToPayoff - months),
-        totalPaid: Math.round(baseEmi * months + extraPerMonth * months),
-      };
+      return { months, totalInterest, totalPaid: Math.round(principal + totalInterest) };
+    };
+    const base = simulate(0);
+    const row = (label: string, color: string, extra: number): ScenarioResult => {
+      const sim = simulate(extra);
+      return { label, color, monthlyExtra: extra, totalPaid: sim.totalPaid,
+        interestSaved: Math.max(0, base.totalInterest - sim.totalInterest), monthsSaved: Math.max(0, base.months - sim.months) };
     };
 
     return [
-      { label: "No Prepayment (Baseline)", color: "var(--ink-faint)", monthlyExtra: 0, ...simulate(0), interestSaved: 0, monthsSaved: 0, totalPaid: Math.round(baseEmi * tenure) },
-      { label: "+₹2,000 / month", color: "#4a6984", monthlyExtra: 2_000, ...simulate(2_000) },
-      { label: "+₹5,000 / month", color: "var(--gold)", monthlyExtra: 5_000, ...simulate(5_000) },
-      { label: "+₹10,000 / month", color: "var(--emerald)", monthlyExtra: 10_000, ...simulate(10_000) },
-      { label: "+₹20,000 / month", color: "var(--clay)", monthlyExtra: 20_000, ...simulate(20_000) },
+      { label: "No Prepayment (Baseline)", color: "var(--ink-faint)", monthlyExtra: 0, interestSaved: 0, monthsSaved: 0, totalPaid: base.totalPaid },
+      row("+₹2,000 / month", "#4a6984", 2_000),
+      row("+₹5,000 / month", "var(--gold)", 5_000),
+      row("+₹10,000 / month", "var(--emerald)", 10_000),
+      row("+₹20,000 / month", "var(--clay)", 20_000),
     ];
   }, [result, loan]);
 
@@ -83,7 +85,7 @@ export function PrepaymentScenarios({ results }: Props) {
               <th style={{ textAlign: "left", padding: "6px 8px", color: "var(--ink-soft)" }}>Scenario</th>
               <th style={{ textAlign: "right", padding: "6px 8px", color: "var(--ink-soft)" }}>Months Saved</th>
               <th style={{ textAlign: "right", padding: "6px 8px", color: "var(--ink-soft)" }}>Interest Saved</th>
-              <th style={{ textAlign: "right", padding: "6px 8px", color: "var(--ink-soft)" }}>vs Baseline</th>
+              <th style={{ textAlign: "right", padding: "6px 8px", color: "var(--ink-soft)" }}>You pay in total</th>
             </tr>
           </thead>
           <tbody>
@@ -96,13 +98,13 @@ export function PrepaymentScenarios({ results }: Props) {
                   </div>
                 </td>
                 <td style={{ padding: "7px 8px", textAlign: "right" }}>
-                  {s.monthsSaved > 0 ? <span style={{ color: "var(--emerald)", fontWeight: "700" }}>-{s.monthsSaved} mo</span> : "—"}
+                  {s.monthsSaved > 0 ? <span style={{ color: "var(--emerald)", fontWeight: "700" }}>{s.monthsSaved} mo</span> : "—"}
                 </td>
                 <td style={{ padding: "7px 8px", textAlign: "right" }}>
                   {s.interestSaved > 0 ? <span style={{ color: "var(--emerald)", fontWeight: "700" }}>{formatINR(Math.round(s.interestSaved))}</span> : "—"}
                 </td>
                 <td style={{ padding: "7px 8px", textAlign: "right", color: i === 0 ? "var(--ink-faint)" : "var(--emerald)", fontWeight: "700" }}>
-                  {i === 0 ? "Baseline" : `-${formatINR(Math.round(baselineTotal - s.totalPaid))}`}
+                  {i === 0 ? "Baseline" : baselineTotal - s.totalPaid > 0 ? `${formatINR(baselineTotal - s.totalPaid)} less` : "—"}
                 </td>
               </tr>
             ))}

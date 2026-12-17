@@ -245,7 +245,7 @@ export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProp
       </main>
       <footer className="gs-footer">
         <div><a className="gs-logo" href="https://gyaanstack.com/?utm_source=home-loan">GyaanStack<i>.</i></a><p>Learn GenAI, practise, and plan your money with free tools.</p></div>
-        <nav><a href="https://blog.gyaanstack.com/tools/?utm_source=home-loan">All free tools</a><a href="https://blog.gyaanstack.com/ctc-calculator/?utm_source=home-loan">CTC calculator</a><a href="https://blog.gyaanstack.com/offer-compare/?utm_source=home-loan">Offer compare</a><a href="https://github.com/raghu298/gyaanstack-home-loan-planner" target="_blank" rel="noopener">Source code (GPL-3.0)</a></nav>
+        <nav><a href="https://blog.gyaanstack.com/tools/?utm_source=home-loan">All free tools</a><a href="https://blog.gyaanstack.com/ctc-calculator/?utm_source=home-loan">CTC calculator</a><a href="https://blog.gyaanstack.com/offer-compare/?utm_source=home-loan">Offer compare</a></nav>
         <p className="gs-disc">Estimates only, not financial advice. Your bank's statement is final.</p>
       </footer>
     </div>
