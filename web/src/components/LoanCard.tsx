@@ -1,4 +1,4 @@
-import { RULES_LAST_CHECKED } from "../engine/rules";
+import { RULES_LAST_CHECKED, BANK_RULES_LAST_CHECKED } from "../engine/rules";
 import { useState } from "react";
 import type { Loan, LoanResult, LenderRuleset } from "../engine/planning";
 import { formatINR } from "../engine/format";
@@ -179,9 +179,12 @@ export function LoanCard({ loan, emi, delay, onChange, onDelete, result }: Props
           >
             <option value="rbi">RBI floating (any bank)</option>
             <option value="hdfc">HDFC rules</option>
+            <option value="sbi">SBI rules</option>
+            <option value="icici">ICICI rules</option>
             <option value="custom">Custom Limits</option>
             <option value="none">No Validation</option>
           </select>
+          {(loan.ruleset === "sbi" || loan.ruleset === "icici") && <small style={{ display: "block", fontSize: "0.7rem", color: "var(--ink-soft)", marginTop: "4px" }}>Last checked: {BANK_RULES_LAST_CHECKED}. Confirm with your bank.</small>}
           {loan.ruleset === "hdfc" && <small style={{ display: "block", fontSize: "0.7rem", color: "var(--ink-soft)", marginTop: "4px" }}>Last checked: {RULES_LAST_CHECKED}. Confirm with your bank.</small>}
         </div>
       </div>

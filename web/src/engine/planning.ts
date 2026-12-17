@@ -30,7 +30,7 @@ export interface RateChangeEntry {
   newRatePct: number;
 }
 
-export type LenderRuleset = "hdfc" | "rbi" | "custom" | "none";
+export type LenderRuleset = "hdfc" | "sbi" | "icici" | "rbi" | "custom" | "none";
 
 export interface Loan {
   id: LoanId;

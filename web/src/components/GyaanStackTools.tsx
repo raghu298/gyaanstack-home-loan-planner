@@ -669,8 +669,13 @@ export function InsuranceCheck() {
     if (!(prem > 0 && n > 0 && rate >= 0 && rate < 30 && cover > 0 && age >= 18 && age < 80)) return null;
     const emiAdd = fin ? pmt(prem, rate, n) : 0;
     const total = fin ? emiAdd * n : prem;
-    // rough level term plan for a healthy non-smoker: about ₹120 per lakh of cover a year at 30, about 6% more per year of age
-    const termYear = cover * 120 * Math.pow(1.06, Math.max(0, age - 30));
+    // rough level term plan, healthy non-smoker, Dec 2026 online quotes for ₹1 Cr: about ₹11,000 a year at 30,
+    // ₹19,000 at 40, ₹42,000 at 50 (insurer charts on policybazaar/policyx/ditto). Per lakh of cover a year:
+    const perLakh = age <= 30 ? 110 * Math.pow(1.04, age - 30)
+      : age <= 40 ? 110 * Math.pow(190 / 110, (age - 30) / 10)
+      : age <= 50 ? 190 * Math.pow(420 / 190, (age - 40) / 10)
+      : 420 * Math.pow(1.08, age - 50);
+    const termYear = cover * perLakh;
     return { n, emiAdd, total, interest: total - prem, term: termYear * years, termYear };
   }, [prem, fin, rate, years, cover, age]);
   const letter = `To the Branch Manager,\n\nLoan account no.: ________\nInsurance policy no.: ________\n\nWhen my home loan was sanctioned, I was told the insurance policy above was required for the loan. I did not want it as a condition of the loan. The premium of ${inr(prem)} ${fin ? "was added to my loan, so I also pay interest on it" : "was taken from me"}.\n\nPlease cancel this policy and refund the amount I paid${fin ? ", including the interest charged on it" : ""}. Under the RBI (Commercial Banks – Responsible Business Conduct) Directions, 2025, as amended on 15 June 2026 (RBI/2026-27/115), compulsory bundling of another product with a loan is mis-selling, and where mis-selling is established the bank must refund the entire amount paid.\n\nPlease reply in writing within 30 days.\n\nName:\nPhone:\nDate:`;
@@ -699,7 +704,7 @@ export function InsuranceCheck() {
           </div>
           <div className="gs-2">
             <article className="gs-opt"><h3>Policy sold with the loan</h3><strong>{short(r.total)}</strong><ul><li>Premium {short(prem)}</li>{fin && <li>Interest on it {short(r.interest)}</li>}</ul></article>
-            <article className="gs-opt"><h3>A term plan instead (rough)</h3><strong>about {short(r.term)}</strong><ul><li>About {inr(r.termYear)} a year for {short(cover * 1e5)} cover</li><li>Rough guess for a healthy non-smoker. Get real quotes.</li></ul></article>
+            <article className="gs-opt"><h3>A term plan instead (rough)</h3><strong>about {short(r.term)}</strong><ul><li>About {inr(r.termYear)} a year for {short(cover * 1e5)} cover</li><li>Rough estimate for a healthy non-smoker (Dec 2026 prices). Get quotes.</li></ul></article>
           </div>
           <div className="gs-2">
             <div className="gs-card gs-do">
