@@ -14,7 +14,7 @@ function monthlyEmiCalc(principal: number, annualRate: number, months: number): 
 }
 
 export function BalanceTransferAdvisor({ results }: Props) {
-  const [newRate, setNewRate] = useState<number>(8.25);
+  const [newRate, setNewRate] = useState<number>(7.0);
   
   // Fee configuration states
   const [isItemized, setIsItemized] = useState<boolean>(false);
@@ -200,7 +200,7 @@ export function BalanceTransferAdvisor({ results }: Props) {
                 <span style={{
                   fontSize: "0.65rem", letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: "800", padding: "3px 8px", borderRadius: "2px",
                   background: a.worthSwitching ? "var(--emerald)" : "var(--clay)",
-                  color: "white"
+                  color: "var(--on-accent)"
                 }}>
                   {a.worthSwitching ? "✓ Switch Recommended" : "Stay Put"}
                 </span>
@@ -221,8 +221,8 @@ export function BalanceTransferAdvisor({ results }: Props) {
                   <span><b style={{ color: "var(--clay)" }}>{formatINR(a.switchCost)}</b></span>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span style={{ color: "var(--ink-soft)" }}>Net Savings:</span>
-                  <span><b style={{ color: a.netSavings > 0 ? "var(--emerald)" : "var(--clay)" }}>{formatINR(a.netSavings)}</b></span>
+                  <span style={{ color: "var(--ink-soft)" }}>{a.netSavings >= 0 ? "Net saving:" : "Net loss if you switch:"}</span>
+                  <span><b style={{ color: a.netSavings > 0 ? "var(--emerald)" : "var(--clay)" }}>{formatINR(Math.abs(a.netSavings))}</b></span>
                 </div>
               </div>
 

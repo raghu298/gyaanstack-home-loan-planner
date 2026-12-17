@@ -78,14 +78,14 @@ export function SharePlanButton({ results }: Props) {
       <button
         className="btn ghost"
         onClick={handleWhatsApp}
-        style={{ fontSize: "0.78rem", color: "#22c55e", borderColor: "#22c55e" }}
+        style={{ fontSize: "0.78rem", color: "var(--gs-wa)", borderColor: "var(--gs-wa)" }}
       >
         Share on WhatsApp
       </button>
       <button
         className="btn ghost"
         onClick={handleTwitter}
-        style={{ fontSize: "0.78rem", color: "#1d9bf0", borderColor: "#1d9bf0" }}
+        style={{ fontSize: "0.78rem", color: "var(--gs-x)", borderColor: "var(--gs-x)" }}
       >
         Share on X
       </button>

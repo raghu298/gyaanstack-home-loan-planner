@@ -145,12 +145,12 @@ export function AchievementBadges({ results }: Props) {
                   display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
                   background: "var(--panel)", border: "1px dashed var(--line-strong)",
                   borderRadius: "8px", padding: "10px 12px", minWidth: "72px", textAlign: "center",
-                  opacity: 0.45,
+                  opacity: 1,
                   cursor: "default",
                 }}
               >
                 <span style={{ fontSize: "1.5rem", filter: "grayscale(1)" }}>{b.icon}</span>
-                <span style={{ fontSize: "0.65rem", fontWeight: "600", color: "var(--ink-faint)", marginTop: "4px", lineHeight: "1.2" }}>{b.label}</span>
+                <span style={{ fontSize: "0.65rem", fontWeight: "600", color: "var(--color-muted-foreground)", marginTop: "4px", lineHeight: "1.2" }}>{b.label}</span>
               </div>
             ))}
           </div>

@@ -124,7 +124,7 @@ export function LoanEligibilityChecker() {
         <div style={{ marginTop: "8px", display: "flex", gap: "10px", fontSize: "0.72rem" }}>
           <span style={{ color: dtiOk ? "var(--emerald)" : "var(--clay)" }}>{dtiOk ? "FOIR OK" : "FOIR exceeded"}</span>
           {(loanType === "home" || loanType === "car" || loanType === "lap") && (
-            <span style={{ color: ltvOk ? "var(--emerald)" : "#d97706" }}>{ltvOk ? `LTV OK (${(config.ltv * 100).toFixed(0)}%)` : `LTV cap applied`}</span>
+            <span style={{ color: ltvOk ? "var(--emerald)" : "var(--gs-amber)" }}>{ltvOk ? `LTV OK (${(config.ltv * 100).toFixed(0)}%)` : `LTV cap applied`}</span>
           )}
         </div>
       </div>

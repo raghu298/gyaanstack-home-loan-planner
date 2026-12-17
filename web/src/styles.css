@@ -663,7 +663,7 @@ p, li {
   --color-gray-100: #eef2f7;
   --color-gray-200: #dde5ef;
   --color-gray-300: #c8d3e0;
-  --color-gray-500: #667085;
+  --color-gray-500: #566173;
   --color-gray-700: #344054;
   --color-gray-900: #172033;
   --color-blue-50: #eaf3ff;
@@ -672,7 +672,7 @@ p, li {
   --color-green-50: #e9f7ef;
   --color-green-600: #13795b;
   --color-amber-50: #fff5df;
-  --color-amber-600: #b76e00;
+  --color-amber-600: #8f5600;
   --color-red-50: #fff0eb;
   --color-red-600: #c2410c;
 
@@ -713,7 +713,7 @@ p, li {
   --panel: var(--color-muted);
   --ink: var(--color-foreground);
   --ink-soft: var(--color-gray-500);
-  --ink-faint: #8a98aa;
+  --ink-faint: #5d6a7c;
   --line: var(--color-border);
   --line-strong: var(--color-border-strong);
   --emerald: var(--color-success);
@@ -763,7 +763,7 @@ body.dark {
   --color-green-50: #0f2c22;
   --color-amber-50: #33250c;
   --color-red-50: #37190f;
-  --ink-faint: #718098;
+  --ink-faint: #9aa8bc;
   --shadow-md: 0 18px 44px -26px rgba(0, 0, 0, 0.8);
 }
 
@@ -1942,3 +1942,21 @@ body.dark {
   --card-radius: var(--radius-md);
   --card-padding: var(--space-5);
 }
+
+/* inline slate text colour: readable in both themes */
+:root { --gs-slate: #3d5a75; }
+body.dark { --gs-slate: #9cc3e6; }
+
+/* phone: GyaanStack top bar stays one compact row (overrides .product-topbar stacking) */
+@media (max-width: 720px) {
+  .product-topbar.gs-top { flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 10px; padding: 8px 16px; margin: calc(-1 * clamp(16px, 3vw, 32px)) calc(-1 * clamp(16px, 3vw, 32px)) 0; }
+  .gs-top .gs-links { display: none; }
+  .gs-top .gs-logo { font-size: 18px; }
+  .gs-top .gs-btn.sm { height: 36px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+}
+:root { --gs-amber: #8f5600; --gs-wa: #13803d; --gs-x: #0b6aa8; --gs-indigo: #4338ca; }
+body.dark { --gs-amber: #fbbf24; --gs-wa: #4ade80; --gs-x: #7cc4fa; --gs-indigo: #a5b4fc; }
+:root { --on-accent: #fff; }
+body.dark { --on-accent: #0b1220; }
+.grid > * { min-width: 0; }
+.col-right > * { min-width: 0; max-width: 100%; }

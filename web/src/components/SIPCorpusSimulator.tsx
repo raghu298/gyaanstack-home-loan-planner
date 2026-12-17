@@ -106,7 +106,7 @@ export function SIPCorpusSimulator({ results }: Props) {
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <span>EMI + SIP combined:</span>
-            <span style={{ fontWeight: "700", color: "#4a6984" }}><b>{formatINR(combinedMonthlyCommitment)}/month</b></span>
+            <span style={{ fontWeight: "700", color: "var(--gs-slate)" }}><b>{formatINR(combinedMonthlyCommitment)}/month</b></span>
           </div>
         </div>
       )}

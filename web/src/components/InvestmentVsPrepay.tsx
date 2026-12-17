@@ -83,7 +83,7 @@ export function InvestmentVsPrepay({ results }: Props) {
           <div style={{ fontSize: "0.68rem", color: "var(--ink-soft)", textTransform: "uppercase", marginBottom: "4px" }}>
             Option B: Invest
           </div>
-          <div style={{ fontSize: "1.05rem", fontWeight: "700", color: "#4a6984" }}>
+          <div style={{ fontSize: "1.05rem", fontWeight: "700", color: "var(--gs-slate)" }}>
             {formatCompactINR(netInvestmentGain)}
           </div>
           <div style={{ fontSize: "0.66rem", color: "var(--ink-faint)", marginTop: "2px" }}>

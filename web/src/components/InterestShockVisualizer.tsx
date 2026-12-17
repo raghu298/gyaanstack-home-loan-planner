@@ -51,10 +51,10 @@ export function InterestShockVisualizer({ results }: Props) {
 
             {/* Split Bar */}
             <div style={{ height: "24px", display: "flex", borderRadius: "3px", overflow: "hidden", marginBottom: "8px" }}>
-              <div style={{ width: `${d.ratioInterest}%`, background: "var(--clay)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: "0.72rem", fontWeight: "700" }}>
+              <div style={{ width: `${d.ratioInterest}%`, background: "var(--clay)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--on-accent)", fontSize: "0.72rem", fontWeight: "700" }}>
                 {d.ratioInterest.toFixed(0)}% Interest
               </div>
-              <div style={{ width: `${d.ratioPrincipal}%`, background: "var(--emerald)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: "0.72rem", fontWeight: "700" }}>
+              <div style={{ width: `${d.ratioPrincipal}%`, background: "var(--emerald)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--on-accent)", fontSize: "0.72rem", fontWeight: "700" }}>
                 {d.ratioPrincipal.toFixed(0)}% Principal
               </div>
             </div>

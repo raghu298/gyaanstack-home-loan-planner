@@ -118,7 +118,7 @@ export function BankEMIComparator() {
                   <td style={{ padding: "7px 8px", textAlign: "right", color: "var(--clay)" }}>
                     {formatINR(Math.round(row.totalInterest))}
                   </td>
-                  <td style={{ padding: "7px 8px", textAlign: "right", color: row.emi === bestEmi ? "var(--emerald)" : "#d97706" }}>
+                  <td style={{ padding: "7px 8px", textAlign: "right", color: row.emi === bestEmi ? "var(--emerald)" : "var(--gs-amber)" }}>
                     {row.emi === bestEmi ? "—" : `+${formatINR(row.emi - bestEmi)}/mo`}
                   </td>
                 </tr>
