@@ -267,7 +267,7 @@ export function BalanceTransferAdvisor({ results }: Props) {
       </div>
 
       <div style={{ fontSize: "0.68rem", color: "var(--ink-faint)", marginTop: "14px", lineHeight: "1.4", borderTop: "1px solid var(--line-strong)", paddingTop: "8px" }}>
-        RBI note: Individual floating-rate home loans generally have no foreclosure penalty in India. Check your loan agreement and current lender process before transferring.
+        RBI note: From 1 Jan 2026, banks cannot charge a prepayment fee on floating-rate loans to individuals (not for business), under the RBI Pre-payment Charges on Loans Directions, 2025. Ask your bank to confirm for older loans.
       </div>
     </div>
   );

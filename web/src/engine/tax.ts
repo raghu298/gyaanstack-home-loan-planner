@@ -163,8 +163,9 @@ export function computeTaxSavings(
 
   // New regime: no deductions apply; compute gross tax for reference
   if (regime === "new") {
-    const totalInterest = yearlyLoanSummaries.reduce((s, y) => s + y.annualInterest, 0);
-    const totalPrincipal = yearlyLoanSummaries.reduce((s, y) => s + y.annualPrincipal, 0);
+    const pos = (x: number) => (Number.isFinite(x) && x > 0 ? x : 0);
+    const totalInterest = yearlyLoanSummaries.reduce((s, y) => s + pos(y.annualInterest), 0);
+    const totalPrincipal = yearlyLoanSummaries.reduce((s, y) => s + pos(y.annualPrincipal), 0);
 
     // Gross tax on full income (new regime, no deductions)
     const taxableNew = Math.max(0, income - NEW_BASIC_EXEMPTION);
@@ -204,8 +205,12 @@ export function computeTaxSavings(
   let totalPrincipal = 0;
   let totalSaved = 0;
 
-  yearlyLoanSummaries.forEach((yr, idx) => {
+  yearlyLoanSummaries.forEach((raw, idx) => {
     const year = idx + 1;
+    const yr = {
+      annualInterest: Number.isFinite(raw.annualInterest) ? Math.max(0, raw.annualInterest) : 0,
+      annualPrincipal: Number.isFinite(raw.annualPrincipal) ? Math.max(0, raw.annualPrincipal) : 0,
+    };
     totalInterest += yr.annualInterest;
     totalPrincipal += yr.annualPrincipal;
 
@@ -245,7 +250,7 @@ export function computeTaxSavings(
   const grossTaxable = Math.max(0, income - 50_000 - OLD_BASIC_EXEMPTION);
   const slabTaxBaseline = computeSlabTax(grossTaxable, OLD_SLABS);
   const effectiveMarginalRate = grossTaxable > 0 ? slabTaxBaseline / grossTaxable : 0;
-  const postTaxEffectiveRate = avgPreTaxRate * (1 - effectiveMarginalRate * (interestCap > 0 ? 1 : 0));
+  const postTaxEffectiveRate = Math.max(0, (Number.isFinite(avgPreTaxRate) ? avgPreTaxRate : 0) * (1 - effectiveMarginalRate));
 
   return {
     regime: "old",
@@ -271,9 +276,12 @@ export function buildYearlyLoanSummaries(
   const yearsCount = Math.ceil(rows.length / 12);
   for (let y = 0; y < yearsCount; y++) {
     const slice = rows.slice(y * 12, (y + 1) * 12);
+    // Interest and principal repaid can never be below zero for tax purposes
+    // (a payment holiday adds interest to the balance; nothing is repaid).
+    const pos = (x: number) => (Number.isFinite(x) && x > 0 ? x : 0);
     summaries.push({
-      annualInterest: slice.reduce((s, r) => s + r.interest, 0),
-      annualPrincipal: slice.reduce((s, r) => s + r.principalPaid, 0),
+      annualInterest: slice.reduce((s, r) => s + pos(r.interest), 0),
+      annualPrincipal: slice.reduce((s, r) => s + pos(r.principalPaid), 0),
     });
   }
   return summaries;
@@ -327,8 +335,12 @@ export function computeRegimeVerdict(
 
   let crossoverYear: number | null = null;
 
-  yearlyLoanSummaries.forEach((yr, idx) => {
+  yearlyLoanSummaries.forEach((raw, idx) => {
     const year = idx + 1;
+    const yr = {
+      annualInterest: Number.isFinite(raw.annualInterest) ? Math.max(0, raw.annualInterest) : 0,
+      annualPrincipal: Number.isFinite(raw.annualPrincipal) ? Math.max(0, raw.annualPrincipal) : 0,
+    };
     const deductibleInterest = Math.min(yr.annualInterest, interestCap);
     const deductiblePrincipal = Math.min(yr.annualPrincipal, remaining80C);
 

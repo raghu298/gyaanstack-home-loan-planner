@@ -6,6 +6,9 @@ interface Props {
   results: LoanResult[];
 }
 
+/** Net worth below zero reads as debt, never as "-₹". */
+const nw = (n: number) => (n < 0 ? `${formatINR(-n)} in debt` : formatINR(n));
+
 interface SIPProjection {
   year: number;
   totalInvested: number;
@@ -90,7 +93,7 @@ export function NetWorthProjector({ results }: Props) {
           <div style={{ background: "var(--panel)", border: "1px solid var(--line)", borderRadius: "3px", padding: "10px", textAlign: "center" }}>
             <div style={{ fontSize: "0.66rem", color: "var(--ink-soft)", marginBottom: "3px" }}>10-YEAR NET WORTH</div>
             <div style={{ fontWeight: "800", fontSize: "0.95rem", color: tenYearNetWorth.netWorth > 0 ? "var(--emerald)" : "var(--clay)" }}>
-              {formatINR(tenYearNetWorth.netWorth)}
+              {nw(tenYearNetWorth.netWorth)}
             </div>
           </div>
         )}
@@ -104,9 +107,15 @@ export function NetWorthProjector({ results }: Props) {
         </div>
         <div style={{ background: "var(--panel)", border: "1px solid var(--line)", borderRadius: "3px", padding: "10px", textAlign: "center" }}>
           <div style={{ fontSize: "0.66rem", color: "var(--ink-soft)", marginBottom: "3px" }}>FINAL NET WORTH</div>
-          <div style={{ fontWeight: "800", fontSize: "0.95rem", color: "var(--emerald)" }}>{formatINR(finalNetWorth?.netWorth ?? 0)}</div>
+          <div style={{ fontWeight: "800", fontSize: "0.95rem", color: (finalNetWorth?.netWorth ?? 0) >= 0 ? "var(--emerald)" : "var(--clay)" }}>{nw(finalNetWorth?.netWorth ?? 0)}</div>
         </div>
       </div>
+
+      {projections.some((p) => p.netWorth < 0) && (
+        <p style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: "0 0 8px" }}>
+          "In debt" means the loan balance is still bigger than your savings in that year.
+        </p>
+      )}
 
       {/* Mini timeline table */}
       <div style={{ overflowX: "auto" }}>
@@ -128,7 +137,7 @@ export function NetWorthProjector({ results }: Props) {
                   {p.loanBalance > 0 ? formatINR(p.loanBalance) : "Paid"}
                 </td>
                 <td style={{ padding: "5px 6px", textAlign: "right", fontWeight: "700", color: p.netWorth > 0 ? "var(--emerald)" : "var(--clay)" }}>
-                  {formatINR(p.netWorth)}
+                  {nw(p.netWorth)}
                 </td>
               </tr>
             ))}

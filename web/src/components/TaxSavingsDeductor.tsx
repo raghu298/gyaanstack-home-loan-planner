@@ -79,6 +79,15 @@ export function TaxSavingsDeductor({ results }: Props) {
     : taxResult.yearRows.slice(0, TABLE_PREVIEW_YEARS);
 
   const incomeLakhs = annualIncome / 100_000;
+  const totalInterestAll = yearlyMerged.reduce((s, y) => s + Math.max(0, y.annualInterest || 0), 0);
+  const inputNote =
+    yearlyMerged.length === 0
+      ? "There is no repayment schedule yet. Enter a loan amount, rate and tenure to see tax savings."
+      : totalInterestAll <= 0
+        ? "This loan has no interest (0% rate), so Section 24(b) gives no deduction. Only principal can count under 80C."
+        : avgPreTaxRate > 20
+          ? "A home loan rate above 20% is very unusual. Please check the rate; the tax figures below assume it is correct."
+          : null;
   const interestCapLabel = propType === "self" ? "₹2L cap" : "No cap";
   const principalRoomLeft = Math.max(0, 150_000 - otherSection80C);
 
@@ -414,6 +423,12 @@ export function TaxSavingsDeductor({ results }: Props) {
             </div>
           </div>
         </div>
+      )}
+
+      {inputNote && (
+        <p role="note" style={{ fontSize: "0.76rem", lineHeight: 1.5, color: "var(--ink)", background: "var(--clay-wash)", borderLeft: "3px solid var(--clay)", padding: "8px 12px", margin: "0 0 10px" }}>
+          {inputNote}
+        </p>
       )}
 
       {/* ── Regime Auto-Advisor Verdict Card ── */}

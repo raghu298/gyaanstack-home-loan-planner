@@ -208,7 +208,7 @@ export function BankLetterDecoder() {
           { k: "a", t: "Longer tenure, same EMI", s: r.a, big: r.a.neg ? "Not possible" : r.a.months - r.base.months >= 1 ? `${ym(r.a.months - r.base.months)} longer` : "Same end date",
             l: r.a.neg ? [`Your EMI no longer covers the interest at ${newRate}%.`] : [`EMI stays ${inr(r.emi)}`, `Loan ends ${when(r.a.months)}`, extraTxt(r.a.interest - r.base.interest), ...retLines(r.ret.a)], def: true, rt: r.ret.a },
           { k: "b", t: "Part-payment, nothing else changes", s: r.b, big: `Pay ${short(r.lumpB)} once`,
-            l: [`EMI stays ${inr(r.emi)}`, `End date stays ${when(r.n)}`, `No prepayment penalty on floating-rate loans`, ...retLines(r.ret.b, true)], rt: r.ret.b },
+            l: [`EMI stays ${inr(r.emi)}`, `End date stays ${when(r.n)}`, `No prepayment fee on floating-rate loans from 1 Jan 2026 (ask your bank for older loans)`, ...retLines(r.ret.b, true)], rt: r.ret.b },
           { k: "c", t: "Higher EMI, same end date", s: r.c, big: `+${inr(r.c.emiAfter - r.emi)} a month`,
             l: [`New EMI ${inr(r.c.emiAfter)}`, `Loan ends ${when(r.c.months)}`, extraTxt(r.c.interest - r.base.interest), ...retLines(r.ret.c)], rt: r.ret.c },
           { k: "d", t: "A bit of both", s: r.d, big: `+${inr(r.mid - r.emi)} a month`,
@@ -347,7 +347,7 @@ export function ExtraPaymentPlanner() {
                 <li><b>Keep an emergency fund first</b> (6 months of expenses and EMIs).</li>
                 <li><b>After each prepayment, tell the bank in writing to reduce the tenure, not the EMI.</b> That saves the most interest.</li>
                 <li><b>Pay early in the month,</b> on salary day if you can.</li>
-                <li><b>Check your bank's minimum part-payment</b> (often 1 to 3 EMIs). Floating-rate home loans have no prepayment fee.</li>
+                <li><b>Check your bank's minimum part-payment</b> (often 1 to 3 EMIs). Floating-rate loans to individuals sanctioned or renewed from 1 Jan 2026 have no prepayment fee (<Src href={RBI_PREPAY}>RBI, 2 July 2025</Src>); ask your bank to confirm for older loans.</li>
               </ol>
             </div>
           </div>
@@ -557,7 +557,7 @@ export function PrepayOrInvest() {
             <ol>
               <li><b>Keep an emergency fund first.</b> Six months of expenses plus EMIs, in a savings account or FD. Money paid into the loan is hard to get back.</li>
               <li><b>If the gap is small, split it.</b> Prepay half and invest half. You get a sure saving and some growth.</li>
-              <li><b>Prepaying costs nothing on a floating-rate home loan.</b> RBI does not allow banks to charge individuals a prepayment fee on floating-rate home loans. The <Src href={RBI_PREPAY}>RBI Pre-payment Charges on Loans Directions, 2025 (dated 2 July 2025)</Src> extend this to all loans to individuals (not for business) sanctioned or renewed from 1 January 2026.</li>
+              <li><b>Check the prepayment fee.</b> Under the <Src href={RBI_PREPAY}>RBI Pre-payment Charges on Loans Directions, 2025 (dated 2 July 2025)</Src>, banks cannot charge a prepayment fee on floating-rate loans to individuals (not for business) sanctioned or renewed from 1 January 2026. Ask your bank to confirm for older loans.</li>
               <li><b>Tell the bank to reduce the tenure, not the EMI,</b> when you prepay. That saves the most interest.</li>
             </ol>
           </div>
