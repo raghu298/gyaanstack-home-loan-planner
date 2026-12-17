@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { BankLetterDecoder, ClosureCheck, ExtraPaymentPlanner, PrepayOrInvest, RateGapCheck, TenureResetCheck } from "./GyaanStackTools";
+import { BankLetterDecoder, BorrowerDeath, ClosureCheck, InsuranceCheck, SaleWithLoan, SubventionCheck, ExtraPaymentPlanner, PrepayOrInvest, RateGapCheck, TenureResetCheck } from "./GyaanStackTools";
 import { buildSchedule, compare, monthlyEmi } from "../engine/amortization";
 import { formatCompactINR, formatDuration, formatINR } from "../engine/format";
 
@@ -66,6 +66,10 @@ export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProp
               <a href="#invest">Prepay or invest?</a>
               <a href="#construction">Under-construction flat</a>
               <a href="#closure">Closing the loan</a>
+              <a href="#insurance">Insurance added to the loan</a>
+              <a href="#sell">Selling with a loan</a>
+              <a href="#death">If a borrower dies</a>
+              <a href="#subvention">Builder stopped pre-EMI</a>
             </div>
           </div>
           <div className="gs-mock" aria-hidden="true">
@@ -89,6 +93,10 @@ export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProp
         <PrepayOrInvest />
         <TenureResetCheck />
         <ClosureCheck />
+        <InsuranceCheck />
+        <SaleWithLoan />
+        <BorrowerDeath />
+        <SubventionCheck />
 
         <section className="product-workbench" aria-labelledby="quick-title">
           <div className="product-intro">

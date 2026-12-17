@@ -654,3 +654,214 @@ export function ClosureCheck() {
     </section>
   );
 }
+
+// ---------- 7. insurance added to the loan ----------
+const RBI_MISSELL = "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13485&Mode=0";
+export function InsuranceCheck() {
+  const [prem, setPrem] = useState(150000);
+  const [fin, setFin] = useState(true);
+  const [rate, setRate] = useState(8.5);
+  const [years, setYears] = useState(20);
+  const [cover, setCover] = useState(50);
+  const [age, setAge] = useState(35);
+  const r = useMemo(() => {
+    const n = Math.round(years * 12);
+    if (!(prem > 0 && n > 0 && rate >= 0 && rate < 30 && cover > 0 && age >= 18 && age < 80)) return null;
+    const emiAdd = fin ? pmt(prem, rate, n) : 0;
+    const total = fin ? emiAdd * n : prem;
+    // rough level term plan for a healthy non-smoker: about ₹120 per lakh of cover a year at 30, about 6% more per year of age
+    const termYear = cover * 120 * Math.pow(1.06, Math.max(0, age - 30));
+    return { n, emiAdd, total, interest: total - prem, term: termYear * years, termYear };
+  }, [prem, fin, rate, years, cover, age]);
+  const letter = `To the Branch Manager,\n\nLoan account no.: ________\nInsurance policy no.: ________\n\nWhen my home loan was sanctioned, I was told the insurance policy above was required for the loan. I did not want it as a condition of the loan. The premium of ${inr(prem)} ${fin ? "was added to my loan, so I also pay interest on it" : "was taken from me"}.\n\nPlease cancel this policy and refund the amount I paid${fin ? ", including the interest charged on it" : ""}. Under the RBI (Commercial Banks – Responsible Business Conduct) Directions, 2025, as amended on 15 June 2026 (RBI/2026-27/115), compulsory bundling of another product with a loan is mis-selling, and where mis-selling is established the bank must refund the entire amount paid.\n\nPlease reply in writing within 30 days.\n\nName:\nPhone:\nDate:`;
+  return (
+    <section className="gs-sec" id="insurance">
+      <div className="gs-sec-h">
+        <span className="gs-pill">Insurance added to your loan?</span>
+        <h2>See what it really costs. <span>Ask for it back if it was forced.</span></h2>
+        <p>Many banks sell a single-premium insurance policy with the home loan and add the premium to the loan. You then pay interest on it for years.</p>
+      </div>
+      <div className="gs-card gs-form">
+        <Field label="Insurance premium" value={prem} onChange={setPrem} step="1000" suffix="₹" money="rs" />
+        <label className="gs-field"><span>Added to the loan?</span><select value={fin ? "y" : "n"} onChange={(e) => setFin(e.target.value === "y")}><option value="y">Yes, it was added to the loan</option><option value="n">No, I paid it separately</option></select></label>
+        <Field label="Loan interest rate" value={rate} onChange={setRate} step="0.05" suffix="%" />
+        <Field label="Loan years left" value={years} onChange={setYears} step="1" suffix="yrs" />
+        <Field label="Insurance cover" value={cover} onChange={setCover} step="1" suffix="₹ lakh" money="lakh" />
+        <Field label="Your age" value={age} onChange={setAge} step="1" suffix="yrs" />
+      </div>
+      {!r && <div className="gs-card gs-warn">Enter the premium, rate, years left, cover and your age (18 to 79).</div>}
+      {r && (
+        <>
+          <div className="gs-win">
+            <span className="gs-pill dark">True cost</span>
+            <h3>This policy costs you about <em>{short(r.total)}</em></h3>
+            <p>{fin ? <>The premium adds about {inr(r.emiAdd)} to your EMI for {ym(r.n)}. Interest on the premium alone is about <b>{short(r.interest)}</b>.</> : "You paid the premium up front, so there is no interest on it."}</p>
+          </div>
+          <div className="gs-2">
+            <article className="gs-opt"><h3>Policy sold with the loan</h3><strong>{short(r.total)}</strong><ul><li>Premium {short(prem)}</li>{fin && <li>Interest on it {short(r.interest)}</li>}</ul></article>
+            <article className="gs-opt"><h3>A term plan instead (rough)</h3><strong>about {short(r.term)}</strong><ul><li>About {inr(r.termYear)} a year for {short(cover * 1e5)} cover</li><li>Rough guess for a healthy non-smoker. Get real quotes.</li></ul></article>
+          </div>
+          <div className="gs-2">
+            <div className="gs-card gs-do">
+              <h3>What the RBI rule says</h3>
+              <ul>
+                <li>From 1 Jan 2027, making a loan depend on buying another product (such as insurance) is <b>mis-selling</b> (<Src href={RBI_MISSELL}>RBI/2026-27/115, 15 Jun 2026</Src>).</li>
+                <li>If mis-selling is established, the bank must refund the entire amount you paid and tell you the sale is cancelled. It must also compensate you for any loss, as per its policy.</li>
+                <li>Complain to the bank quickly. Where no other deadline applies, the rule gives 30 days from when you got the signed papers.</li>
+                <li>Policies sold before 1 Jan 2027 may not be covered by this rule. You can still ask the bank and complain.</li>
+              </ul>
+            </div>
+            <div className="gs-card gs-do">
+              <h3>Letter to the bank</h3>
+              <textarea className="gs-letter" readOnly value={letter} rows={9} aria-label="Letter to the bank" onFocus={(e) => e.currentTarget.select()} />
+              <p className="gs-srcline">If there is no reply in 30 days, or you are not happy with it, complain free at <i>cms.rbi.org.in</i> (RBI Ombudsman).</p>
+            </div>
+          </div>
+          <Share text={`🏠 The insurance sold with my home loan costs about ${short(r.total)}${fin ? `, including ${short(r.interest)} interest because it was added to the loan` : ""}. A term plan would be roughly ${short(r.term)}.`} />
+        </>
+      )}
+    </section>
+  );
+}
+
+// ---------- 8. selling a flat that still has a loan ----------
+export function SaleWithLoan() {
+  const [price, setPrice] = useState(90);
+  const [loan, setLoan] = useState(40);
+  const [fee, setFee] = useState(0);
+  const [brok, setBrok] = useState(1);
+  const [other, setOther] = useState(25000);
+  const r = useMemo(() => {
+    if (!(price > 0 && loan >= 0 && fee >= 0 && brok >= 0 && other >= 0)) return null;
+    const P = price * 1e5, L = loan * 1e5, f = (L * fee) / 100, b = (P * brok) / 100;
+    return { P, L, f, b, cash: P - L - f - b - other };
+  }, [price, loan, fee, brok, other]);
+  return (
+    <section className="gs-sec" id="sell">
+      <div className="gs-sec-h">
+        <span className="gs-pill">Selling a flat that still has a loan?</span>
+        <h2>Know your cash in hand <span>and the order of steps.</span></h2>
+        <p>You can sell a flat with a running home loan. The buyer's money first closes your loan, then the bank releases your papers.</p>
+      </div>
+      <div className="gs-card gs-form">
+        <Field label="Sale price" value={price} onChange={setPrice} suffix="₹ lakh" money="lakh" />
+        <Field label="Loan left to repay" value={loan} onChange={setLoan} suffix="₹ lakh" money="lakh" hint="From your bank's foreclosure letter" />
+        <Field label="Foreclosure fee" value={fee} onChange={setFee} step="0.5" suffix="%" hint="0 for floating-rate loans to individuals" />
+        <Field label="Brokerage" value={brok} onChange={setBrok} step="0.25" suffix="%" />
+        <Field label="Other costs" value={other} onChange={setOther} step="1000" suffix="₹" money="rs" hint="Lawyer, paperwork, travel" />
+      </div>
+      {!r && <div className="gs-card gs-warn">Enter the sale price and the loan left (0 or more).</div>}
+      {r && (
+        <>
+          <div className={r.cash >= 0 ? "gs-win" : "gs-card gs-warn"}>
+            <span className="gs-pill dark">Cash in hand</span>
+            <h3>{r.cash >= 0 ? <>About <em>{short(r.cash)}</em> after the loan is closed</> : <>You need about <em>{short(-r.cash)}</em> more to close the loan</>}</h3>
+            <p>Sale {short(r.P)} − loan {short(r.L)}{r.f > 0 ? ` − fee ${short(r.f)}` : ""} − brokerage {short(r.b)} − other {short(other)}. Capital gains tax is not included.</p>
+          </div>
+          <div className="gs-card gs-do">
+            <h3>Steps, in order</h3>
+            <ol>
+              <li><b>Get a foreclosure letter</b> from your bank with the exact amount and its validity date.</li>
+              <li><b>Agree the payment route with the buyer.</b> If the buyer takes a loan, their bank usually gives an undertaking and pays your bank directly. The rest comes to you.</li>
+              <li><b>Your bank closes the loan</b> and gives the No Dues Certificate (NOC) and all original property papers.</li>
+              <li><b>Register the sale deed</b> at the sub-registrar office with the buyer.</li>
+              <li><b>Check closure:</b> CERSAI charge removed and your CIBIL report shows the loan closed.</li>
+            </ol>
+          </div>
+          <Share text={`🏠 Selling my flat with a running loan: sale ${short(r.P)}, loan ${short(r.L)}. Cash in hand after closing the loan and costs: about ${short(r.cash)}.`} />
+        </>
+      )}
+    </section>
+  );
+}
+
+// ---------- 9. if a borrower or co-borrower dies ----------
+export function BorrowerDeath() {
+  const [loan, setLoan] = useState(40);
+  const [cover, setCover] = useState(30);
+  const gap = Math.max(0, (loan - cover) * 1e5);
+  const ok = loan >= 0 && cover >= 0;
+  return (
+    <section className="gs-sec" id="death">
+      <div className="gs-sec-h">
+        <span className="gs-pill">If a borrower or co-borrower dies</span>
+        <h2>The loan is not waived. <span>Here is what the family does.</span></h2>
+        <p>The bank will ask the co-borrower or legal heirs to repay. Loan insurance, if there is one, pays the bank up to its cover.</p>
+      </div>
+      <div className="gs-card gs-form">
+        <Field label="Loan left to repay" value={loan} onChange={setLoan} suffix="₹ lakh" money="lakh" />
+        <Field label="Loan insurance cover" value={cover} onChange={setCover} suffix="₹ lakh" money="lakh" hint="0 if there is no loan insurance" />
+      </div>
+      {!ok && <div className="gs-card gs-warn">Enter the loan left and the insurance cover (0 or more).</div>}
+      {ok && (
+        <>
+          <div className="gs-win">
+            <span className="gs-pill dark">Gap to cover</span>
+            <h3>{gap > 0 ? <>The family must repay about <em>{short(gap)}</em></> : <>The insurance cover is <em>enough</em> for the loan</>}</h3>
+            <p>{gap > 0 ? "The co-borrower or legal heirs can take over the EMI, repay it from savings or other insurance, or sell the property." : "Check that the policy is still active and that the cover has not reduced over time."}</p>
+          </div>
+          <div className="gs-card gs-do">
+            <h3>Checklist</h3>
+            <ol>
+              <li><b>Inform the bank in writing</b> soon, with the loan account number.</li>
+              <li><b>Get several copies of the death certificate.</b></li>
+              <li><b>Claim the loan insurance</b> (and any other life insurance). Ask the bank for the policy details if you do not have them.</li>
+              <li><b>Get a legal heir certificate or succession certificate</b> if there is no co-borrower or will. The bank needs it to deal with the heirs.</li>
+              <li><b>Agree the repayment</b> with the bank: takeover by the co-borrower or heir, or closure.</li>
+              <li><b>After closure, collect the NOC and original papers</b> in the heirs' names.</li>
+            </ol>
+          </div>
+          <Share text={`🏠 Home loan family check: loan left ${short(loan * 1e5)}, loan insurance ${short(cover * 1e5)}. ${gap > 0 ? `Gap the family must cover: ${short(gap)}.` : "The cover is enough."}`} />
+        </>
+      )}
+    </section>
+  );
+}
+
+// ---------- 10. builder stopped paying pre-EMI ----------
+export function SubventionCheck() {
+  const [pre, setPre] = useState(35000);
+  const [months, setMonths] = useState(4);
+  const [rate, setRate] = useState(8.5);
+  const r = useMemo(() => {
+    const m = Math.round(months);
+    if (!(pre > 0 && m >= 0 && rate > 0 && rate < 30)) return null;
+    let late = 0; for (let k = 1; k <= m; k++) late += (pre * (m - k) * rate) / 1200; // interest on overdue, if charged at the loan rate
+    return { m, due: pre * m, late, out: (pre * 1200) / rate };
+  }, [pre, months, rate]);
+  return (
+    <section className="gs-sec" id="subvention">
+      <div className="gs-sec-h">
+        <span className="gs-pill">Builder stopped paying pre-EMI?</span>
+        <h2>The loan is in your name. <span>So are the missed payments.</span></h2>
+        <p>In a subvention ("no EMI till possession") scheme, the builder promises to pay the pre-EMI interest. If the builder stops, the bank asks you to pay.</p>
+      </div>
+      <div className="gs-card gs-form">
+        <Field label="Monthly pre-EMI the builder promised" value={pre} onChange={setPre} step="500" suffix="₹" money="rs" />
+        <Field label="Months unpaid" value={months} onChange={setMonths} step="1" suffix="months" />
+        <Field label="Loan interest rate" value={rate} onChange={setRate} step="0.05" suffix="%" />
+      </div>
+      {!r && <div className="gs-card gs-warn">Enter the monthly pre-EMI, the months unpaid and the rate.</div>}
+      {r && (
+        <>
+          <div className="gs-win">
+            <span className="gs-pill dark">What you owe the bank</span>
+            <h3>About <em>{short(r.due)}</em> now, then {inr(pre)} a month</h3>
+            <p>{r.late >= 1 ? <>If the bank charges interest on the overdue amount at your loan rate, add about {short(r.late)}. Penal charges, if any, are extra: ask the bank.</> : "Penal charges, if any, are extra: ask the bank."} A pre-EMI of {inr(pre)} at {rate}% means about {short(r.out)} has been paid out so far.</p>
+          </div>
+          <div className="gs-card gs-do">
+            <h3>Steps</h3>
+            <ol>
+              <li><b>Write to the bank and the builder</b> the same day. Ask the bank for a statement of dues.</li>
+              <li><b>Think about paying the bank yourself</b> to protect your CIBIL score. Missed payments are reported against you, not the builder.</li>
+              <li><b>Ask the builder to repay you</b> in writing, quoting the subvention agreement.</li>
+              <li><b>File a complaint with your state's RERA</b> if the builder does not pay. A consumer forum is another route.</li>
+              <li><b>Keep records:</b> the subvention agreement, bank statements, and all letters and emails.</li>
+            </ol>
+          </div>
+          <Share text={`🏠 My builder stopped paying the pre-EMI. I now owe the bank about ${short(r.due)} for ${r.m} months, then ${inr(pre)} a month.`} />
+        </>
+      )}
+    </section>
+  );
+}

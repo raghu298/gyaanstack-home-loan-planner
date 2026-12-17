@@ -2082,3 +2082,8 @@ section[id], [id].gs-sec, .panel[id] { scroll-margin-top: 84px; }
   .grid { display: block !important; }
   a { color: #000; text-decoration: none; }
 }
+/* quiet footer line */
+.gs-footer p a { color: var(--gs-teal); text-decoration: underline; text-underline-offset: 2px; }
+body.dark .gs-footer p a { color: #5eead4; }
+.gs-do ul { margin: 0; padding-left: 20px; line-height: 1.7; color: var(--gs-text); }
+.gs-letter { width: 100%; box-sizing: border-box; min-height: 200px; border: 1px solid var(--gs-line); border-radius: 10px; padding: 10px 12px; font: 400 14px/1.5 Inter, system-ui, sans-serif; background: var(--gs-card); color: var(--gs-ink); resize: vertical; }
