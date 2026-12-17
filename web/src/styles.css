@@ -1926,3 +1926,46 @@ body.dark .gs-in { background: #0e1626 !important; }
 
 /* dark mode: input tokens are resolved on :root, so they must be redefined on body.dark too */
 body.dark { --input-bg: #0e1626; --input-border: #2b3850; --input-focus-border: #2dd4bf; }
+
+/* dark mode: re-resolve derived tokens so they pick up the dark palette */
+body.dark {
+  --color-background: var(--color-gray-50);
+  --color-foreground: var(--color-gray-900);
+  --color-card-foreground: var(--color-gray-900);
+  --color-muted: var(--color-gray-100);
+  --color-muted-foreground: var(--color-gray-500);
+  --color-border: var(--color-gray-200);
+  --color-border-strong: var(--color-gray-300);
+  --color-primary: var(--color-blue-600);
+  --color-primary-hover: var(--color-blue-700);
+  --color-success: var(--color-green-600);
+  --color-warning: var(--color-amber-600);
+  --color-error: var(--color-red-600);
+  --color-ring: var(--color-blue-600);
+  --paper: var(--color-background);
+  --paper-raised: var(--color-card);
+  --panel: var(--color-muted);
+  --ink: var(--color-foreground);
+  --ink-soft: var(--color-gray-500);
+  --line: var(--color-border);
+  --line-strong: var(--color-border-strong);
+  --emerald: var(--color-success);
+  --emerald-wash: var(--color-green-50);
+  --clay: var(--color-error);
+  --clay-wash: var(--color-red-50);
+  --gold: var(--color-warning);
+  --gold-wash: var(--color-amber-50);
+  --shadow: var(--shadow-sm);
+  --button-bg: var(--color-primary);
+  --button-fg: var(--color-primary-foreground);
+  --button-hover-bg: var(--color-primary-hover);
+  --button-radius: var(--radius-md);
+  --button-padding-x: var(--space-4);
+  --input-bg: var(--color-card);
+  --input-border: var(--color-border-strong);
+  --input-focus-border: var(--color-ring);
+  --card-bg: var(--color-card);
+  --card-border: var(--color-border);
+  --card-radius: var(--radius-md);
+  --card-padding: var(--space-5);
+}
