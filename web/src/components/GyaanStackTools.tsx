@@ -396,7 +396,7 @@ export function TenureResetCheck() {
       {r && (
         <>
           <div className="gs-2">
-            <article className="gs-opt bad"><h3>If the bank resets to {tenure} years</h3><strong>+{short(r.reset.interest - r.keep.interest)} interest</strong><ul><li>EMI {inr(r.emiReset)}</li><li>Loan ends {when(r.k + r.reset.months)} ({ym(r.k + r.reset.months - r.T)} later)</li></ul></article>
+            <article className="gs-opt bad"><h3>If the bank resets to {tenure} years</h3><strong>{r.reset.interest - r.keep.interest >= 1 ? `+${short(r.reset.interest - r.keep.interest)} interest` : "No extra interest"}</strong><ul><li>EMI {inr(r.emiReset)}</li><li>Loan ends {when(r.k + r.reset.months)}{r.k + r.reset.months - r.T >= 1 ? ` (${ym(r.k + r.reset.months - r.T)} later)` : ""}</li></ul></article>
             <article className="gs-opt win"><h3>If you keep the original end date</h3><strong>Ends {when(r.T)}</strong><ul><li>EMI {inr(r.emiKeep)}</li><li>Interest from then {short(r.keep.interest)}</li></ul></article>
           </div>
           <div className="gs-card gs-do">
