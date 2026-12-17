@@ -64,12 +64,13 @@ const ym = (m: number) => {
 };
 const when = (m: number) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + Math.round(m)); return d.toLocaleDateString("en-IN", { month: "short", year: "numeric" }); };
 
-function Field({ label, value, onChange, step = "any", hint, suffix }: { label: string; value: number; onChange: (v: number) => void; step?: string; hint?: string; suffix?: string }) {
+function Field({ label, value, onChange, step = "any", hint, suffix, money }: { label: string; value: number; onChange: (v: number) => void; step?: string; hint?: string; suffix?: string; money?: "rs" | "lakh" }) {
+  const shown = money && Number.isFinite(value) && value > 0 ? inr(money === "lakh" ? value * 1e5 : value) : "";
   return (
     <label className="gs-field">
       <span>{label}</span>
       <div className="gs-in"><input type="number" inputMode="decimal" step={step} value={Number.isFinite(value) ? value : ""} onChange={(e) => onChange(parseFloat(e.target.value))} />{suffix && <em>{suffix}</em>}</div>
-      {hint && <small>{hint}</small>}
+      {(hint || shown) && <small>{shown && <b className="gs-amt">{shown}</b>}{shown && hint ? " · " : ""}{hint}</small>}
     </label>
   );
 }
@@ -125,11 +126,11 @@ export function BankLetterDecoder() {
       </div>
       <div className="gs-card gs-form">
         <label className="gs-field"><span>Bank</span><select value={bank} onChange={(e) => setBank(e.target.value)}>{["SBI", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak", "Bank of Baroda", "PNB", "Canara Bank", "Union Bank", "LIC HFL", "Bajaj Housing", "Other"].map((b) => <option key={b}>{b}</option>)}</select></label>
-        <Field label="Loan left to repay" value={lakh} onChange={setLakh} suffix="₹ lakh" hint="Outstanding principal, in your loan statement or bank app" />
+        <Field label="Loan left to repay" value={lakh} onChange={setLakh} suffix="₹ lakh" money="lakh" hint="Outstanding principal, in your statement or bank app" />
         <Field label="Old rate" value={rate} onChange={setRate} step="0.05" suffix="%" hint="Your rate before the change" />
         <Field label="New rate" value={newRate} onChange={setNewRate} step="0.05" suffix="%" hint="Written in the bank's email or SMS" />
         <Field label="Years left" value={years} onChange={setYears} step="0.5" suffix="yrs" hint="Remaining tenure before the change" />
-        <Field label="Current EMI (optional)" value={emiIn} onChange={setEmiIn} step="100" suffix="₹" hint="Leave 0 and we work it out" />
+        <Field label="Current EMI (optional)" value={emiIn} onChange={setEmiIn} step="100" suffix="₹" money="rs" hint="Leave 0 and we work it out" />
       </div>
       {!r && <div className="gs-card gs-warn">{
         !(lakh > 0) ? "Enter the loan amount left to repay, in lakh (for example 45 for ₹45 lakh)."
@@ -203,7 +204,7 @@ export function BankLetterDecoder() {
                 </ol>
               </div>
             )}
-            <Share text={`🏠 My ${bank === "Other" ? "" : bank + " "}home loan: ${newRate > rate ? "rate up" : "rate change"} ${rate}% → ${newRate}% on ${short(r.P)}\n(a) same EMI: ${r.a.neg ? "not possible" : ym(r.a.months - r.base.months) + " longer, +" + short(r.a.interest - r.base.interest) + " interest"}\n(b) one-time part-payment: ${short(r.lumpB)}\n(c) same end date: EMI +${inr(r.c.emiAfter - r.emi)}/month, ${extraTxt(r.c.interest - r.base.interest).toLowerCase()}\n(d) half-half: EMI +${inr(r.mid - r.emi)}/month`} />
+            <Share text={`🏠 My ${bank === "Other" ? "" : bank + " "}home loan: ${newRate > rate ? "rate up" : "rate change"} ${rate}% → ${newRate}% on ${short(r.P)}\n(a) same EMI: ${r.a.neg ? "not possible" : ym(r.a.months - r.base.months) + " longer, +" + short(r.a.interest - r.base.interest) + " interest"}\n(b) one-time part-payment: ${short(r.lumpB)}\n(c) same end date: EMI +${inr(r.c.emiAfter - r.emi)}/month, ${r.c.interest >= r.base.interest ? "+" + short(r.c.interest - r.base.interest) + " interest" : short(r.base.interest - r.c.interest) + " less interest"}\n(d) half-half: EMI +${inr(r.mid - r.emi)}/month`} />
           </>
         );
       })()}
@@ -228,47 +229,70 @@ export function ExtraPaymentPlanner() {
     const emi = pmt(P, rate, n);
     const base = simulate({ P, emi, rate, maturity: n });
     const onlyM = simulate({ P, emi, rate, maturity: n, extraM });
-    const onlyY = simulate({ P, emi, rate, maturity: n, yearly: extraEmi ? emi : 0 });
+    const onlyY = simulate({ P, emi, rate, maturity: n, yearly: emi });
     const both = simulate({ P, emi, rate, maturity: n, extraM, yearly: extraEmi ? emi : 0 });
     // interest saved by paying `days` earlier, over the first year (never more than the balance)
     const early = (Math.min(extraM + emi, P / Math.min(12, both.months)) * rate) / 100 * (days / 365) * Math.min(12, both.months);
     return { P, emi, base, onlyM, onlyY, both, early, extraM };
   }, [lakh, rate, years, extraIn, extraEmi, earlyDays]);
   const extraM = r ? r.extraM : 0;
+  const planName = [extraM > 0 ? `${inr(extraM)} extra a month` : "", extraEmi ? "1 extra EMI a year" : ""].filter(Boolean).join(" + ");
 
   return (
     <section className="gs-sec" id="extra">
       <div className="gs-sec-h">
         <span className="gs-pill">Prepay smarter</span>
         <h2>A little extra every month. <span>Years off your loan.</span></h2>
-        <p>Pay a fixed extra amount each month and one extra EMI a year. See exactly how much tenure and interest it cuts.</p>
+        <p>Pay a fixed amount on top of your EMI each month, and one extra EMI a year. See how much interest and time it saves.</p>
       </div>
-      <div className="gs-card gs-form">
-        <Field label="Loan left to repay" value={lakh} onChange={setLakh} suffix="₹ lakh" />
-        <Field label="Interest rate" value={rate} onChange={setRate} step="0.05" suffix="%" />
-        <Field label="Years left" value={years} onChange={setYears} step="0.5" suffix="yrs" />
-        <Field label="Extra every month" value={extraIn} onChange={setExtraM} step="1000" suffix="₹" />
-        <label className="gs-field gs-check"><input type="checkbox" checked={extraEmi} onChange={(e) => setExtraEmi(e.target.checked)} /><span>Plus one extra EMI every year</span></label>
+      <div className="gs-card">
+        <div className="gs-form">
+          <Field label="Loan left to repay" value={lakh} onChange={setLakh} suffix="₹ lakh" money="lakh" hint="Outstanding principal, in your statement" />
+          <Field label="Interest rate" value={rate} onChange={setRate} step="0.05" suffix="%" hint="Your current rate" />
+          <Field label="Years left" value={years} onChange={setYears} step="0.5" suffix="yrs" hint="Remaining tenure" />
+          <Field label="Extra every month" value={extraIn} onChange={setExtraM} step="1000" suffix="₹" money="rs" hint="On top of your EMI" />
+        </div>
+        <label className="gs-toggle"><input type="checkbox" checked={extraEmi} onChange={(e) => setExtraEmi(e.target.checked)} /><span><b>Also pay 1 extra EMI every year</b><small>Many people pay this from their annual bonus</small></span></label>
       </div>
       {!r && <div className="gs-card gs-warn">{!(lakh > 0) ? "Enter the loan amount left to repay, in lakh (for example 50 for ₹50 lakh)." : !(rate >= 0 && rate < 30) ? "Enter your interest rate (for example 8.5)." : "Enter the years left on your loan. It must be at least 1 month (0.1 years)."}</div>}
       {r && extraIn < 0 && <div className="gs-card gs-warn">The extra amount can't be negative. We used ₹0.</div>}
+      {r && r.extraM > r.P && <div className="gs-card gs-warn">The extra amount is more than the whole loan. Please check it.</div>}
       {r && (
         <>
           <div className="gs-win">
             <span className="gs-pill dark">Your plan</span>
-            <h3>You save <em>{short(r.base.interest - r.both.interest)}</em> and close <em>{ym(r.base.months - r.both.months)}</em> early</h3>
-            <p>Loan ends <b>{when(r.both.months)}</b> instead of <b>{when(r.base.months)}</b>. EMI {inr(r.emi)}.</p>
+            {planName ? <h3>Pay {planName}: save <em>{short(r.base.interest - r.both.interest)}</em> and finish <em>{ym(r.base.months - r.both.months)} early</em></h3> : <h3>Add an extra amount or tick the extra EMI to see your saving</h3>}
+            <p>Compared with paying only your EMI of <b>{inr(r.emi)}</b> (loan ends {when(r.base.months)}). With your plan it ends <b>{when(r.both.months)}</b>.</p>
           </div>
-          <div className="gs-3">
-            <article className="gs-opt"><h3>Only {inr(extraM)} a month</h3><strong>{ym(r.base.months - r.onlyM.months)} early</strong><ul><li>Saves {short(r.base.interest - r.onlyM.interest)}</li></ul></article>
-            <article className="gs-opt"><h3>Only 1 extra EMI a year</h3><strong>{extraEmi ? `${ym(r.base.months - r.onlyY.months)} early` : "Off"}</strong><ul><li>{extraEmi ? `Saves ${short(r.base.interest - r.onlyY.interest)}` : "Tick the box to include it"}</li></ul></article>
-            <article className="gs-opt win"><h3>Both together</h3><strong>{ym(r.base.months - r.both.months)} early</strong><ul><li>Saves {short(r.base.interest - r.both.interest)}</li></ul></article>
+          <div className="gs-card gs-tablecard">
+            <table className="gs-table">
+              <thead><tr><th>If you pay</th><th>Loan ends</th><th>Time saved</th><th>Interest saved</th></tr></thead>
+              <tbody>
+                <tr><td>Only the EMI</td><td>{when(r.base.months)}</td><td>—</td><td>—</td></tr>
+                <tr><td>EMI + {inr(extraM)} a month</td><td>{when(r.onlyM.months)}</td><td>{ym(r.base.months - r.onlyM.months)}</td><td>{short(r.base.interest - r.onlyM.interest)}</td></tr>
+                <tr><td>EMI + 1 extra EMI a year</td><td>{when(r.onlyY.months)}</td><td>{ym(r.base.months - r.onlyY.months)}</td><td>{short(r.base.interest - r.onlyY.interest)}</td></tr>
+                {extraEmi && extraM > 0 && <tr className="win"><td><b>Both together</b></td><td>{when(r.both.months)}</td><td><b>{ym(r.base.months - r.both.months)}</b></td><td><b>{short(r.base.interest - r.both.interest)}</b></td></tr>}
+              </tbody>
+            </table>
           </div>
-          <div className="gs-card gs-tip">
-            <h3>Pay early in the month</h3>
-            <p>Home loan interest is charged on the daily balance. Paying your EMI and extra amount <Field label="" value={earlyDays} onChange={setEarlyDays} step="1" suffix="days" /> earlier each month (salary day instead of month end) saves about <b>{inr(r.early)} a year</b> more. Small, but free.</p>
+          <div className="gs-2">
+            <div className="gs-card gs-tip">
+              <h3>Pay early in the month</h3>
+              <p>Interest is charged on the daily balance. Paying on salary day instead of the month end cuts it a little more.</p>
+              <div className="gs-form gs-form-1"><Field label="Pay how many days earlier?" value={earlyDays} onChange={setEarlyDays} step="1" suffix="days" hint="0 to 30 days" /></div>
+              <p className="gs-result">Extra saving: about <b>{inr(r.early)} a year</b>.</p>
+            </div>
+            <div className="gs-card gs-do">
+              <h3>What to do</h3>
+              <ol>
+                <li><b>Keep an emergency fund first</b> (6 months of expenses and EMIs).</li>
+                <li><b>After each prepayment, tell the bank in writing to reduce the tenure, not the EMI.</b> That saves the most interest.</li>
+                <li><b>Pay early in the month,</b> on salary day if you can.</li>
+                <li><b>Check your bank's minimum part-payment</b> (often 1 to 3 EMIs). Floating-rate home loans have no prepayment fee.</li>
+              </ol>
+            </div>
           </div>
-          <Share text={`🏠 Home loan ${short(r.P)} at ${rate}%: paying ${inr(extraM)} extra a month${extraEmi ? " + 1 extra EMI a year" : ""} saves ${short(r.base.interest - r.both.interest)} and closes the loan ${ym(r.base.months - r.both.months)} early`} />
+          <Share text={`🏠 Home loan ${short(r.P)} at ${rate}%: paying ${planName || "only the EMI"} saves ${short(r.base.interest - r.both.interest)} and closes the loan ${ym(r.base.months - r.both.months)} early`} />
         </>
       )}
     </section>
@@ -303,8 +327,8 @@ export function TenureResetCheck() {
         <p>When the last part of the loan is paid to the builder, many banks restart the full tenure from that day. Your loan quietly gets longer.</p>
       </div>
       <div className="gs-card gs-form">
-        <Field label="Total loan sanctioned" value={sanc} onChange={setSanc} suffix="₹ lakh" />
-        <Field label="Paid out to builder so far" value={d1} onChange={setD1} suffix="₹ lakh" />
+        <Field money="lakh" label="Total loan sanctioned" value={sanc} onChange={setSanc} suffix="₹ lakh" />
+        <Field money="lakh" label="Paid out to builder so far" value={d1} onChange={setD1} suffix="₹ lakh" />
         <Field label="Last payout expected in" value={after} onChange={setAfter} step="1" suffix="months" />
         <Field label="Interest rate" value={rate} onChange={setRate} step="0.05" suffix="%" />
         <Field label="Loan tenure" value={tenure} onChange={setTenure} step="1" suffix="yrs" />
@@ -322,6 +346,236 @@ export function TenureResetCheck() {
           </div>
         </>
       )}
+    </section>
+  );
+}
+
+// ---------- 4. is your bank charging you more than new borrowers? ----------
+const interestLeft = (P: number, rate: number, n: number) => pmt(P, rate, n) * n - P;
+const dateIn = (d: Date) => d.toISOString().slice(0, 10);
+
+export function RateGapCheck() {
+  const [lakh, setLakh] = useState(40);
+  const [years, setYears] = useState(15);
+  const [mine, setMine] = useState(9.4);
+  const [fresh, setFresh] = useState(8.5);
+  const [fee, setFee] = useState(11800);
+  const [other, setOther] = useState(8.35);
+  const [btCost, setBtCost] = useState(30000);
+
+  const r = useMemo(() => {
+    const P = lakh * 1e5, n = Math.round(years * 12);
+    if (!(P > 0 && n > 0 && mine > 0 && mine < 30 && fresh > 0 && fresh < 30)) return null;
+    const emiMine = pmt(P, mine, n), base = interestLeft(P, mine, n);
+    const conv = base - interestLeft(P, fresh, n) - Math.max(0, fee || 0);
+    const emiDrop = emiMine - pmt(P, fresh, n);
+    const bt = other > 0 && other < 30 ? base - interestLeft(P, other, n) - Math.max(0, btCost || 0) : -Infinity;
+    const best = Math.max(conv, bt) <= 0 ? "stay" : bt > conv + 25000 ? "bt" : "conv";
+    const drop = best === "bt" ? emiMine - pmt(P, other, n) : emiDrop;
+    const cost = Math.max(0, (best === "bt" ? btCost : fee) || 0);
+    const breakEven = drop > 0 ? Math.ceil(cost / drop) : Infinity;
+    return { P, n, emiMine, emiDrop: drop, conv, bt, breakEven, best, gap: mine - fresh };
+  }, [lakh, years, mine, fresh, fee, other, btCost]);
+
+  return (
+    <section className="gs-sec" id="spread">
+      <div className="gs-sec-h">
+        <span className="gs-pill">Paying more than new customers?</span>
+        <h2>Your bank may charge you more. <span>Ask for the lower rate.</span></h2>
+        <p>Banks often give new borrowers a lower rate than old ones. You can usually move to the new rate at the same bank by paying a small "conversion" fee. Or you can shift the loan to another bank (a balance transfer).</p>
+      </div>
+      <div className="gs-card gs-form">
+        <Field label="Loan left to repay" value={lakh} onChange={setLakh} suffix="₹ lakh" money="lakh" />
+        <Field label="Years left" value={years} onChange={setYears} step="0.5" suffix="yrs" />
+        <Field label="Your rate now" value={mine} onChange={setMine} step="0.05" suffix="%" hint="In your loan statement or bank app" />
+        <Field label="Rate for new customers" value={fresh} onChange={setFresh} step="0.05" suffix="%" hint="Your bank's current rate, on its website" />
+        <Field label="Conversion fee" value={fee} onChange={setFee} step="500" suffix="₹" money="rs" hint="With GST. Often a flat fee or about 0.5% of the loan" />
+        <Field label="Other bank's rate" value={other} onChange={setOther} step="0.05" suffix="%" hint="Optional. Leave 0 to skip this check" />
+        <Field label="Balance transfer cost" value={btCost} onChange={setBtCost} step="1000" suffix="₹" money="rs" hint="Processing fee, legal, valuation, stamp duty" />
+      </div>
+      {!r && <div className="gs-card gs-warn">Enter the loan left, the years left and both rates (for example 9.4 and 8.5) to see the result.</div>}
+      {r && r.gap <= 0 && (
+        <div className="gs-win">
+          <span className="gs-pill dark">You are fine</span>
+          <h3>Your rate is <em>already at or below</em> what new borrowers get</h3>
+          <p>Nothing to switch at your bank. Check again after each RBI rate change.</p>
+        </div>
+      )}
+      {r && r.gap > 0 && (
+        <>
+          <div className="gs-win">
+            <span className="gs-pill dark">Best for you</span>
+            <h3>{r.best === "stay" ? <>Switching <em>does not pay</em> here</> : r.best === "bt" ? <>Move to the other bank: save <em>{short(r.bt)}</em></> : <>Ask your bank to convert: save <em>{short(r.conv)}</em></>}</h3>
+            <p>You pay {r.gap.toFixed(2)}% more than new borrowers. {r.best === "stay" ? "The fees eat up the saving, mostly because little of the loan is left." : <>Same end date, and your EMI drops by about <b>{inr(r.emiDrop)}</b> a month{Number.isFinite(r.breakEven) && r.breakEven > 0 ? <>. The {r.best === "bt" ? "transfer cost" : "fee"} is paid back in <b>{ym(r.breakEven)}</b></> : null}.</>}</p>
+          </div>
+          <div className="gs-3">
+            <article className="gs-opt"><h3><b>1</b>Do nothing</h3><div className="gs-tags" /><strong>{inr(r.emiMine)}/mo</strong><ul><li>Rate stays {mine}%</li><li>You keep paying the higher rate</li></ul></article>
+            <article className={`gs-opt ${r.best === "conv" ? "win" : r.conv <= 0 ? "bad" : ""}`}><h3><b>2</b>Convert at your bank</h3><div className="gs-tags">{r.best === "conv" && <em className="best">best</em>}</div><strong>{r.conv > 0 ? `Save ${short(r.conv)}` : "No saving"}</strong><ul><li>New rate {fresh}%</li><li>Fee {inr(Math.max(0, fee || 0))}, one branch visit</li><li>Saving is after the fee</li></ul></article>
+            <article className={`gs-opt ${r.best === "bt" ? "win" : Number.isFinite(r.bt) && r.bt <= 0 ? "bad" : ""}`}><h3><b>3</b>Balance transfer</h3><div className="gs-tags">{r.best === "bt" && <em className="best">best</em>}</div><strong>{!Number.isFinite(r.bt) ? "Not checked" : r.bt > 0 ? `Save ${short(r.bt)}` : "No saving"}</strong><ul>{Number.isFinite(r.bt) ? <><li>New rate {other}%</li><li>Costs {inr(Math.max(0, btCost || 0))} and 2 to 4 weeks of paperwork</li></> : <li>Enter another bank's rate to compare</li>}</ul></article>
+          </div>
+          <div className="gs-card gs-do">
+            <h3>What to do</h3>
+            <ol>
+              <li><b>Write to your bank first.</b> Say: <i>"Please move my home loan to your current rate for new borrowers. Tell me the new rate, the spread and the fee in writing."</i></li>
+              <li><b>If your loan is on MCLR or base rate, ask to move it to the repo-linked rate</b> (called RLLR or EBLR). These follow RBI rate changes faster. MCLR is the bank's own internal rate, so it changes slowly.</li>
+              <li><b>Show the other bank's offer.</b> Many banks match it to keep you. A balance transfer is worth it only when the saving is clearly bigger than the fees and the paperwork.</li>
+              <li><b>After the switch, keep the same EMI if you can.</b> The loan then closes earlier and you save even more.</li>
+            </ol>
+          </div>
+          <Share text={`🏠 Home loan check: I pay ${mine}% but my bank gives new borrowers ${fresh}%. On ${short(r.P)} over ${ym(r.n)}, converting saves ${short(Math.max(0, r.conv))} after the fee${Number.isFinite(r.bt) ? `, a balance transfer at ${other}% saves ${short(Math.max(0, r.bt))}` : ""}.`} />
+        </>
+      )}
+    </section>
+  );
+}
+
+// ---------- 5. prepay the loan or invest the money? ----------
+const SLABS = [0, 5, 10, 15, 20, 25, 30];
+export function PrepayOrInvest() {
+  const [lump, setLump] = useState(5);
+  const [lakh, setLakh] = useState(40);
+  const [rate, setRate] = useState(8.5);
+  const [years, setYears] = useState(15);
+  const [ret, setRet] = useState(12);
+  const [kind, setKind] = useState<"equity" | "fd">("equity");
+  const [regime, setRegime] = useState<"new" | "old">("new");
+  const [slab, setSlab] = useState(30);
+
+  const r = useMemo(() => {
+    const P = lakh * 1e5, L = Math.min(lump * 1e5, P), n = Math.round(years * 12);
+    if (!(P > 0 && L > 0 && n > 0 && rate >= 0 && rate < 30 && ret >= 0 && ret < 40)) return null;
+    const emi = pmt(P, rate, n);
+    const base = simulate({ P, emi, rate, maturity: n });
+    const pre = simulate({ P: P - L, emi, rate, maturity: n });
+    const saved = base.interest - pre.interest;
+    // old regime: interest on a self-occupied home is deductible up to ₹2 lakh a year, so prepaying loses some tax saving
+    const firstYearInterest = (P * rate) / 100;
+    const deductibleShare = regime === "old" ? Math.min(1, 200000 / Math.max(1, firstYearInterest)) : 0;
+    const lostTax = saved * deductibleShare * (slab / 100);
+    const g = Math.pow(1 + ret / 100, 1 / 12) - 1;
+    const tax = (gain: number) => kind === "equity" ? Math.max(0, gain - 125000) * 0.125 : gain * (slab / 100);
+    // path A: invest the lump sum till the loan's original end
+    const fvA = L * Math.pow(1 + g, n), investNet = fvA - tax(fvA - L);
+    // path B: prepay, then invest the EMI you no longer pay from the earlier end date
+    const freeM = Math.max(0, n - pre.months);
+    const fvB = g === 0 ? emi * freeM : emi * ((Math.pow(1 + g, freeM) - 1) / g);
+    const prepayNet = fvB - tax(fvB - emi * freeM) - lostTax;
+    const effLoan = rate * (1 - deductibleShare * slab / 100);
+    return { L, n, saved, lostTax, investNet, prepayNet, freeM, effLoan, win: investNet > prepayNet ? "invest" : "prepay" };
+  }, [lump, lakh, rate, years, ret, kind, regime, slab]);
+
+  return (
+    <section className="gs-sec" id="invest">
+      <div className="gs-sec-h">
+        <span className="gs-pill">Have spare cash?</span>
+        <h2>Prepay the loan or invest it? <span>Compare both, after tax.</span></h2>
+        <p>Prepaying gives a sure return equal to your loan rate. Investing may earn more, but it is not guaranteed. We compare what you would have when the loan was meant to end.</p>
+      </div>
+      <div className="gs-card gs-form">
+        <Field label="Spare cash" value={lump} onChange={setLump} suffix="₹ lakh" money="lakh" hint="Money you could prepay" />
+        <Field label="Loan left to repay" value={lakh} onChange={setLakh} suffix="₹ lakh" money="lakh" />
+        <Field label="Loan rate" value={rate} onChange={setRate} step="0.05" suffix="%" />
+        <Field label="Years left" value={years} onChange={setYears} step="0.5" suffix="yrs" />
+        <label className="gs-field"><span>Invest in</span><select value={kind} onChange={(e) => setKind(e.target.value as "equity" | "fd")}><option value="equity">Equity fund (SIP)</option><option value="fd">Fixed deposit</option></select></label>
+        <Field label="Expected return" value={ret} onChange={setRet} step="0.5" suffix="% a yr" hint={kind === "equity" ? "Long-term equity: 10 to 12% is a common guess, not a promise" : "FD rates are usually 6 to 7.5%"} />
+        <label className="gs-field"><span>Tax regime</span><select value={regime} onChange={(e) => setRegime(e.target.value as "new" | "old")}><option value="new">New regime</option><option value="old">Old regime</option></select><small>New regime: no tax break on home loan interest for a home you live in</small></label>
+        <label className="gs-field"><span>Your tax slab</span><select value={slab} onChange={(e) => setSlab(Number(e.target.value))}>{SLABS.map((s) => <option key={s} value={s}>{s}%</option>)}</select></label>
+      </div>
+      {!r && <div className="gs-card gs-warn">Enter the spare cash, the loan left, the rate and the years left to compare.</div>}
+      {r && (
+        <>
+          <div className="gs-win">
+            <span className="gs-pill dark">{r.win === "invest" ? "Investing may win" : "Prepaying wins"}</span>
+            <h3>{r.win === "invest" ? <>Investing may leave you <em>{short(r.investNet - r.prepayNet)} richer</em></> : <>Prepaying leaves you <em>{short(r.prepayNet - r.investNet)} richer</em></>}</h3>
+            <p>Your loan really costs you <b>{r.effLoan.toFixed(2)}%</b> a year after tax. {r.win === "invest" ? "Investing wins only if the market gives the return you entered. Prepaying is a sure, risk-free saving." : `The investment would need to earn more than that, after tax, to beat prepaying.`}</p>
+          </div>
+          <div className="gs-2">
+            <article className={`gs-opt ${r.win === "prepay" ? "win" : ""}`}><h3><b>A</b>Prepay {short(r.L)} now</h3><strong>{short(r.prepayNet)}</strong><ul><li>Interest saved {short(r.saved)}</li><li>Loan ends {ym(r.freeM)} earlier; you invest the EMI after that</li>{r.lostTax > 0 && <li>Tax break lost {short(r.lostTax)} (old regime)</li>}</ul></article>
+            <article className={`gs-opt ${r.win === "invest" ? "win" : ""}`}><h3><b>B</b>Invest {short(r.L)} now</h3><strong>{short(r.investNet)}</strong><ul><li>Value after tax in {ym(r.n)}</li><li>{kind === "equity" ? "Tax: 12.5% on gains above ₹1.25 lakh" : `Tax: interest taxed at your ${slab}% slab`}</li><li>Return can go up or down</li></ul></article>
+          </div>
+          <div className="gs-card gs-do">
+            <h3>What to do</h3>
+            <ol>
+              <li><b>Keep an emergency fund first.</b> Six months of expenses plus EMIs, in a savings account or FD. Money paid into the loan is hard to get back.</li>
+              <li><b>If the gap is small, split it.</b> Prepay half and invest half. You get a sure saving and some growth.</li>
+              <li><b>Prepaying costs nothing on a floating-rate home loan.</b> RBI does not allow banks to charge individuals a prepayment fee on floating-rate loans taken for a home.</li>
+              <li><b>Tell the bank to reduce the tenure, not the EMI,</b> when you prepay. That saves the most interest.</li>
+            </ol>
+          </div>
+          <Share text={`🏠 Prepay or invest ${short(r.L)}? Loan at ${rate}% (${r.effLoan.toFixed(2)}% after tax) vs ${kind === "equity" ? "equity" : "FD"} at ${ret}%: prepaying ends with ${short(r.prepayNet)}, investing ${short(r.investNet)}.`} />
+        </>
+      )}
+    </section>
+  );
+}
+
+// ---------- 6. loan closure: documents back within 30 days, or ₹5,000 a day ----------
+const CLOSE_STEPS = [
+  "Get the final closure statement and pay the exact amount shown",
+  "Collect the No Dues Certificate / NOC from the bank",
+  "Collect ALL original property papers. Check them against the list of documents (LOD) you signed",
+  "Cancel the auto-debit (NACH/ECS) mandate and collect unused cheques",
+  "Make sure the bank removes its charge from CERSAI (the central register of property loans)",
+  "If a mortgage was registered at the sub-registrar, get the release deed registered",
+  "After 30 to 45 days, check your CIBIL report shows the loan as closed",
+  "Get a fresh encumbrance certificate showing no loan on the property",
+];
+export function ClosureCheck() {
+  const today = dateIn(new Date());
+  const [closed, setClosed] = useState(dateIn(new Date(Date.now() - 45 * 864e5)));
+  const [got, setGot] = useState("");
+  const [lost, setLost] = useState(false);
+  const [done, setDone] = useState<boolean[]>(() => CLOSE_STEPS.map(() => false));
+
+  const r = useMemo(() => {
+    const c = new Date(closed), g = new Date(got || today);
+    if (Number.isNaN(c.getTime()) || Number.isNaN(g.getTime())) return null;
+    const days = Math.round((g.getTime() - c.getTime()) / 864e5);
+    if (days < 0) return { bad: true as const };
+    const allowed = lost ? 60 : 30, late = Math.max(0, days - allowed);
+    return { bad: false as const, days, allowed, late, due: new Date(c.getTime() + allowed * 864e5) };
+  }, [closed, got, lost, today]);
+
+  return (
+    <section className="gs-sec" id="closure">
+      <div className="gs-sec-h">
+        <span className="gs-pill">Closing your loan?</span>
+        <h2>Get your papers back in 30 days, <span>or the bank pays you.</span></h2>
+        <p>RBI rules say the bank must return your original property papers within 30 days of full repayment. If it is late, it must pay you ₹5,000 for every day of delay.</p>
+      </div>
+      <div className="gs-card gs-form">
+        <label className="gs-field"><span>Loan fully repaid on</span><div className="gs-in"><input type="date" value={closed} max={today} onChange={(e) => setClosed(e.target.value)} /></div></label>
+        <label className="gs-field"><span>Papers received on</span><div className="gs-in"><input type="date" value={got} onChange={(e) => setGot(e.target.value)} /></div><small>Leave empty if you are still waiting</small></label>
+        <label className="gs-field gs-check"><input type="checkbox" checked={lost} onChange={(e) => setLost(e.target.checked)} /><span>The bank lost my papers</span></label>
+      </div>
+      {!r && <div className="gs-card gs-warn">Pick the date you repaid the loan.</div>}
+      {r && r.bad && <div className="gs-card gs-warn">The papers date is before the repayment date. Please check the dates.</div>}
+      {r && !r.bad && (
+        <div className={r.late > 0 ? "gs-win" : "gs-win"}>
+          <span className="gs-pill dark">{r.late > 0 ? "The bank owes you" : got ? "Returned on time" : "Still within the limit"}</span>
+          <h3>{r.late > 0 ? <>About <em>{inr(r.late * 5000)}</em> for {r.late} days of delay</> : got ? <>Papers came back in <em>{r.days} days</em></> : <>Papers are due by <em>{r.due.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</em></>}</h3>
+          <p>{r.late > 0 ? <>The bank had {r.allowed} days{lost ? " (30 more because the papers were lost)" : ""}. {got ? "" : "This grows by ₹5,000 every day until you get them. "}The bank should pay this without you asking, but most people have to ask.</> : got ? "Nothing is owed. Finish the checklist below." : `${Math.max(0, r.allowed - r.days)} days left. If they are late, the bank owes you ₹5,000 a day.`}</p>
+        </div>
+      )}
+      <div className="gs-2">
+        <div className="gs-card gs-do">
+          <h3>Loan closure checklist</h3>
+          <ol className="gs-list">
+            {CLOSE_STEPS.map((s, i) => (
+              <li key={s}><label><input type="checkbox" checked={done[i]} onChange={() => setDone(done.map((d, j) => (j === i ? !d : d)))} /> <span className={done[i] ? "gs-done" : ""}>{s}</span></label></li>
+            ))}
+          </ol>
+        </div>
+        <div className="gs-card gs-do">
+          <h3>If the bank is late</h3>
+          <ol>
+            <li><b>Complain to the bank in writing</b> (email or its grievance portal). Mention the RBI circular on release of property documents dated 13 September 2023, and ask for the ₹5,000 a day.</li>
+            <li><b>Wait 30 days.</b> If there is no reply, or you are not happy with it, file a free complaint with the RBI Ombudsman at <i>cms.rbi.org.in</i>.</li>
+            <li><b>You choose where to collect the papers:</b> the branch where the loan was taken or the office where the papers are kept.</li>
+            <li><b>If the papers were lost,</b> the bank must help you get certified copies and pay the cost. It gets 30 more days for this.</li>
+          </ol>
+        </div>
+      </div>
     </section>
   );
 }

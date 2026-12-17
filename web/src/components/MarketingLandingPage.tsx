@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { BankLetterDecoder, ExtraPaymentPlanner, TenureResetCheck } from "./GyaanStackTools";
+import { BankLetterDecoder, ClosureCheck, ExtraPaymentPlanner, PrepayOrInvest, RateGapCheck, TenureResetCheck } from "./GyaanStackTools";
 import { buildSchedule, compare, monthlyEmi } from "../engine/amortization";
 import { formatCompactINR, formatDuration, formatINR } from "../engine/format";
 
@@ -21,6 +21,9 @@ const CHECKS = [
   "Rent vs buy, stamp duty, and eligibility calculators",
   "Bank rate-change letter decoded: options (a) to (d)",
   "Under-construction tenure reset check",
+  "Lower rate at your own bank vs balance transfer",
+  "Prepay or invest, after tax (old and new regime)",
+  "Loan closure checklist and ₹5,000-a-day delay check",
 ];
 
 export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProps) {
@@ -74,6 +77,12 @@ export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProp
               <a className="gs-btn p" href="#letter">Decode my bank's letter</a>
               <a className="gs-btn" href="#extra">Plan my prepayments</a>
             </div>
+            <div className="gs-jump" aria-label="Jump to a tool">
+              <a href="#spread">Paying more than new customers?</a>
+              <a href="#invest">Prepay or invest?</a>
+              <a href="#construction">Under-construction flat</a>
+              <a href="#closure">Closing the loan</a>
+            </div>
             <div className="gs-nums">
               <div><b>4</b><span>options in your bank's letter, costed</span></div>
               <div><b>5</b><span>bank rule sets (SBI, HDFC, ICICI, LIC, Axis)</span></div>
@@ -84,8 +93,11 @@ export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProp
         </section>
 
         <BankLetterDecoder />
+        <RateGapCheck />
         <ExtraPaymentPlanner />
+        <PrepayOrInvest />
         <TenureResetCheck />
+        <ClosureCheck />
 
         <section className="product-workbench" aria-labelledby="quick-title">
           <div className="product-intro">
