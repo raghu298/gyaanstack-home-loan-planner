@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { BankLetterDecoder, ExtraPaymentPlanner, TenureResetCheck } from "./GyaanStackTools";
 import { buildSchedule, compare, monthlyEmi } from "../engine/amortization";
 import { formatCompactINR, formatDuration, formatINR } from "../engine/format";
 
@@ -18,10 +19,11 @@ const CHECKS = [
   "Rate shock and balance-transfer break-even",
   "Section 24 and 80C tax deduction estimates",
   "Rent vs buy, stamp duty, and eligibility calculators",
-  "Local storage first, optional Supabase lead capture",
+  "Bank rate-change letter decoded: options (a) to (d)",
+  "Under-construction tenure reset check",
 ];
 
-export function MarketingLandingPage({ onGoToPlanner, onOpenPaywall }: MarketingLandingPageProps) {
+export function MarketingLandingPage({ onGoToPlanner }: MarketingLandingPageProps) {
   const [principal, setPrincipal] = useState(5_000_000);
   const [rate, setRate] = useState(8.5);
   const [tenureYears, setTenureYears] = useState(20);
@@ -52,26 +54,44 @@ export function MarketingLandingPage({ onGoToPlanner, onOpenPaywall }: Marketing
 
   return (
     <div className="product-page">
-      <header className="product-topbar">
-        <button type="button" className="brand-mark" onClick={onGoToPlanner}>
-          <span>LP</span>
-          <strong>Loan Plan Workspace</strong>
-        </button>
-        <nav aria-label="Product actions">
-          <button type="button" className="btn ghost" onClick={onOpenPaywall}>Save snapshot</button>
-          <button type="button" id="hero-cta-free" className="btn" onClick={onGoToPlanner}>Open planner</button>
+      <header className="product-topbar gs-top">
+        <a className="gs-logo" href="https://gyaanstack.com/?utm_source=home-loan">GyaanStack<i>.</i></a>
+        <nav className="gs-links" aria-label="GyaanStack">
+          <a href="https://gyaanstack.com/?utm_source=home-loan">Library</a>
+          <a href="https://blog.gyaanstack.com/?utm_source=home-loan">Articles</a>
+          <a href="https://blog.gyaanstack.com/tools/?utm_source=home-loan">Free tools</a>
         </nav>
+        <button type="button" id="hero-cta-free" className="gs-btn p sm" onClick={onGoToPlanner}>Open full planner</button>
       </header>
 
       <main>
-        <section className="product-workbench" aria-labelledby="workspace-title">
+        <section className="gs-hero" aria-labelledby="workspace-title">
+          <div>
+            <div className="gs-pills"><span className="dark">Free · no signup</span><span>Made for Indian home loans</span><span>Nothing leaves your browser</span></div>
+            <h1 id="workspace-title">Home loan rate went up? <span>Know exactly what to do.</span></h1>
+            <p className="gs-lead">Decode your bank's rate-change letter, decide between a higher EMI and a longer loan, plan prepayments, and avoid the under-construction tenure trap. SBI, HDFC, ICICI, Axis, LIC HFL and more.</p>
+            <div className="gs-btns">
+              <a className="gs-btn p" href="#letter">Decode my bank's letter</a>
+              <a className="gs-btn" href="#extra">Plan my prepayments</a>
+            </div>
+            <div className="gs-nums">
+              <div><b>4</b><span>options in your bank's letter, costed</span></div>
+              <div><b>5</b><span>bank rule sets (SBI, HDFC, ICICI, LIC, Axis)</span></div>
+              <div><b>24(b)</b><span>and 80C tax saving</span></div>
+              <div><b>0</b><span>data sent anywhere</span></div>
+            </div>
+          </div>
+        </section>
+
+        <BankLetterDecoder />
+        <ExtraPaymentPlanner />
+        <TenureResetCheck />
+
+        <section className="product-workbench" aria-labelledby="quick-title">
           <div className="product-intro">
-            <span className="product-eyebrow">Browser-based home loan planning</span>
-            <h1 id="workspace-title">Model a payoff plan. Before you prepay.</h1>
-            <p>
-              Compare EMI-only repayment with extra payments, rate changes, taxes, and lender rules.
-              The planner works from your inputs and does not require a bank login.
-            </p>
+            <span className="product-eyebrow">Quick check</span>
+            <h2 id="quick-title">One lump sum: how much does it save?</h2>
+            <p>Move the sliders. The full planner below handles several loans, rate changes, bank rules and tax.</p>
           </div>
 
           <div className="loan-model-grid">
@@ -217,13 +237,17 @@ export function MarketingLandingPage({ onGoToPlanner, onOpenPaywall }: Marketing
             <span className="product-eyebrow">Privacy</span>
             <h2 id="privacy-title">The planner starts locally.</h2>
             <p>
-              Calculations run in the browser. Saving a snapshot stores a local record by default and
-              can sync to Supabase only when the project environment is configured.
+              Every calculation runs in your browser. Your loan details are never sent to GyaanStack or anyone else.
             </p>
           </div>
           <button type="button" className="btn" onClick={onGoToPlanner}>Start planning</button>
         </section>
       </main>
+      <footer className="gs-footer">
+        <div><a className="gs-logo" href="https://gyaanstack.com/?utm_source=home-loan">GyaanStack<i>.</i></a><p>Learn GenAI, practise, and plan your money with free tools.</p></div>
+        <nav><a href="https://blog.gyaanstack.com/tools/?utm_source=home-loan">All free tools</a><a href="https://blog.gyaanstack.com/ctc-calculator/?utm_source=home-loan">CTC calculator</a><a href="https://blog.gyaanstack.com/offer-compare/?utm_source=home-loan">Offer compare</a><a href="https://github.com/raghu298/gyaanstack-home-loan-planner" target="_blank" rel="noopener">Source code (GPL-3.0)</a></nav>
+        <p className="gs-disc">Estimates only, not financial advice. Your bank's statement is final.</p>
+      </footer>
     </div>
   );
 }

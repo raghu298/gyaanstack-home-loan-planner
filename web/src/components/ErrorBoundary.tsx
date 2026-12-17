@@ -20,7 +20,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error("Uncaught error inside Loan Plan Workspace:", error, errorInfo);
+    console.error("Uncaught error inside GyaanStack Home Loan Planner:", error, errorInfo);
   }
 
   private handleReset = () => {

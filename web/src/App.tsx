@@ -372,8 +372,8 @@ export function App() {
       )}
       <header className="masthead">
         <div>
-          <div className="kicker">Loan Plan Workspace</div>
-          <h1>The Prepayment Ledger</h1>
+          <div className="kicker">GyaanStack</div>
+          <h1>Home Loan Planner</h1>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
           <button

@@ -28,7 +28,7 @@ afterEach(() => cleanup());
 describe("App smoke", () => {
   it("mounts and shows the masthead + verified default EMI", () => {
     render(<App />);
-    expect(screen.getAllByText(/Loan Plan Workspace/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/GyaanStack/i).length).toBeGreaterThan(0);
     // Loan A default EMI (35L @ 7.25% / 180) = ₹31,951 — must appear.
     expect(screen.getAllByText(/31,951/).length).toBeGreaterThan(0);
     // Loan B default EMI (50L @ 7.5% / 180) = ₹46,351.
