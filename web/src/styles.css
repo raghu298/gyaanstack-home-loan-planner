@@ -2054,3 +2054,4 @@ body.dark .gs-mock li i { color: #04221b; }
 @container workspace (max-width: 1380px) { .col-right { column-gap: var(--space-4); } .col-right > .panel:first-child { position: sticky; top: 70px; } }
 @container workspace (max-width: 940px) { .col-right > .panel:first-child { position: static; } }
 .gs-opt .gs-tags { min-height: 26px; }
+.gs-top nav.gs-links { gap: 22px; margin-left: 12px; }
