@@ -1904,3 +1904,5 @@ body, .product-page { font-family: "Inter", system-ui, -apple-system, "Segoe UI"
   .gs-nums { grid-template-columns: 1fr 1fr; } .gs-nums div:nth-child(3) { border-left: 0; } .gs-nums div:nth-child(n+3) { border-top: 1px solid var(--gs-line); }
   .gs-4, .gs-2 { grid-template-columns: 1fr; } .gs-btns .gs-btn { flex: 1; } .gs-footer { grid-template-columns: 1fr; }
 }
+
+.gs-warn { margin-top: 16px; border-color: #f5c46b; background: #fffaf0; color: #7a4b00; }

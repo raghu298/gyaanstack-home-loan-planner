@@ -100,6 +100,7 @@ export function BankLetterDecoder() {
     const P = lakh * 1e5, n = Math.round(years * 12);
     if (!(P > 0 && rate > 0 && newRate > 0 && n > 0)) return null;
     const emi = emiIn > 0 ? emiIn : pmt(P, rate, n);
+    if (emi <= (P * rate) / 1200) return null;
     const base = simulate({ P, emi, rate, maturity: n });
     const a = simulate({ P, emi, rate, newRate, mode: "emi", maturity: n });
     const c = simulate({ P, emi, rate, newRate, mode: "tenure", maturity: n });
@@ -119,13 +120,24 @@ export function BankLetterDecoder() {
       </div>
       <div className="gs-card gs-form">
         <label className="gs-field"><span>Bank</span><select value={bank} onChange={(e) => setBank(e.target.value)}>{["SBI", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak", "Bank of Baroda", "PNB", "Canara Bank", "Union Bank", "LIC HFL", "Bajaj Housing", "Other"].map((b) => <option key={b}>{b}</option>)}</select></label>
-        <Field label="Loan left to repay" value={lakh} onChange={setLakh} suffix="₹ lakh" />
-        <Field label="Old rate" value={rate} onChange={setRate} step="0.05" suffix="%" />
-        <Field label="New rate (from the letter)" value={newRate} onChange={setNewRate} step="0.05" suffix="%" />
-        <Field label="Years left" value={years} onChange={setYears} step="0.5" suffix="yrs" />
-        <Field label="Current EMI (optional)" value={emiIn} onChange={setEmiIn} step="100" suffix="₹" hint="Leave 0 to calculate it" />
+        <Field label="Loan left to repay" value={lakh} onChange={setLakh} suffix="₹ lakh" hint="Outstanding principal, in your loan statement or bank app" />
+        <Field label="Old rate" value={rate} onChange={setRate} step="0.05" suffix="%" hint="Your rate before the change" />
+        <Field label="New rate" value={newRate} onChange={setNewRate} step="0.05" suffix="%" hint="Written in the bank's email or SMS" />
+        <Field label="Years left" value={years} onChange={setYears} step="0.5" suffix="yrs" hint="Remaining tenure before the change" />
+        <Field label="Current EMI (optional)" value={emiIn} onChange={setEmiIn} step="100" suffix="₹" hint="Leave 0 and we work it out" />
       </div>
-      {r && (() => {
+      {!r && lakh > 0 && rate > 0 && years > 0 && <div className="gs-card gs-warn">{emiIn > 0 ? `An EMI of ${inr(emiIn)} does not cover even the monthly interest on ${short(lakh * 1e5)} at ${rate}%. Check the EMI or the loan amount.` : "Check the numbers above."}</div>}
+      {r && !r.up && (
+        <>
+          <div className="gs-win">
+            <span className="gs-pill dark">Good news: your rate went down</span>
+            <h3>Keep paying the same EMI and finish <em>{ym(r.base.months - r.a.months)} early</em></h3>
+            <p>That saves <b>{short(r.base.interest - r.a.interest)}</b> in interest. Or ask the bank to lower your EMI to <b>{inr(r.c.emiAfter)}</b> (saves {short(r.base.interest - r.c.interest)}). Keeping the EMI saves more.</p>
+          </div>
+          <Share text={`🏠 Home loan rate cut ${rate}% → ${newRate}% on ${short(r.P)}: keeping the same EMI closes the loan ${ym(r.base.months - r.a.months)} early and saves ${short(r.base.interest - r.a.interest)}`} />
+        </>
+      )}
+      {r && r.up && (() => {
         const opts = [
           { k: "a", t: "Longer tenure, same EMI", s: r.a, big: r.a.neg ? "Not possible" : `${ym(r.a.months - r.base.months)} longer`,
             l: r.a.neg ? [`Your EMI no longer covers the interest at ${newRate}%.`] : [`EMI stays ${inr(r.emi)}`, `Loan ends ${when(r.a.months)}`, `Extra interest ${short(r.a.interest - r.base.interest)}`], def: true },
@@ -138,8 +150,14 @@ export function BankLetterDecoder() {
         ];
         const cheapest = [r.a, r.c, r.d].filter((s) => !s.neg).reduce((x, s) => (s.interest < x.interest ? s : x));
         const gap = r.a.neg ? 0 : r.a.interest - r.c.interest;
+        const bestK = cheapest === r.c ? "c" : cheapest === r.d ? "d" : "a";
         return (
           <>
+            <div className="gs-win">
+              <span className="gs-pill dark">Best for you</span>
+              <h3>Option ({bestK}): <em>{bestK === "c" ? `pay ${inr(r.c.emiAfter - r.emi)} more a month` : bestK === "d" ? `pay ${inr(r.mid - r.emi)} more a month` : "keep your EMI"}</em></h3>
+              <p>{r.a.neg ? "Your current EMI can't cover the new interest, so the EMI has to go up." : <>Doing nothing (the bank's default) costs <b>{short(r.a.interest - r.base.interest)}</b> extra. Option ({bestK}) costs <b>{short(cheapest.interest - r.base.interest)}</b>. Have cash? Option (b) keeps everything the same for a one-time <b>{short(r.lumpB)}</b>.</>}</p>
+            </div>
             <div className="gs-4">
               {opts.map((o) => (
                 <article key={o.k} className={`gs-opt ${o.s.neg ? "bad" : o.s === cheapest ? "win" : ""}`}>
@@ -261,6 +279,7 @@ export function TenureResetCheck() {
         <Field label="Interest rate" value={rate} onChange={setRate} step="0.05" suffix="%" />
         <Field label="Loan tenure" value={tenure} onChange={setTenure} step="1" suffix="yrs" />
       </div>
+      {!r && <div className="gs-card gs-warn">Check the numbers: the amount paid out so far must be less than the total loan, and the last payout must come before the loan would end.</div>}
       {r && (
         <>
           <div className="gs-2">
